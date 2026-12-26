@@ -26,7 +26,9 @@ class Context{
   buffers:{channels:number;copied:number[]}[]=[];
   createBuffer(channels:number,length:number,_rate:number){const b={channels,copied:[] as number[]};this.buffers.push(b);return {copyToChannel(data:Float32Array,index:number){assert.equal(data.length,length);assert.ok(index<channels);b.copied.push(index)}}}
   createBufferSource(){const s=new Source();this.sources.push(s);return s}
-  addEventListener(_event:string,_callback:()=>void){}
+  private stateListener?:()=>void;
+  addEventListener(_event:string,callback:()=>void){this.stateListener=callback}
+  emitState(state:string){this.state=state;this.stateListener?.()}
   async resume(){if(Context.resumeGate)await Context.resumeGate;this.state='running'}
   async close(){this.state='closed'}
 }
@@ -84,4 +86,35 @@ test('B11 stop during asynchronous resume cannot start a stale source',async()=>
  const reports:EngineReport[]=[];const engine=new SonarEngine(r=>reports.push(r));let release!:()=>void;Context.suspendNext=true;Context.resumeGate=new Promise<void>(r=>release=r);
  const playing=engine.play(spec,undefined,'A');engine.stop();release();await playing;Context.resumeGate=undefined;
  assert.equal(Context.last.sources.length,0);assert.equal(reports.at(-1)?.status,'idle');await engine.dispose();
+});
+
+
+test('iOS suspended state notification during resume does not cancel a valid user gesture',async()=>{
+ const reports:EngineReport[]=[];const engine=new SonarEngine(r=>reports.push(r));
+ let release!:()=>void;Context.suspendNext=true;Context.resumeGate=new Promise<void>(r=>release=r);
+ try{
+  const request=engine.play(spec,undefined,'A');const ctx=Context.last;
+  ctx.emitState('suspended');release();await request;
+  assert.equal(ctx.sources.length,1);assert.equal(reports.at(-1)?.status,'playing');
+  ctx.emitState('interrupted');assert.equal(reports.at(-1)?.status,'error');
+  assert.ok(ctx.sources[0].stopped!==undefined);
+  Context.resumeGate=undefined;
+  await engine.play(spec,undefined,'B');
+  assert.equal(ctx.sources.length,2);assert.equal(reports.at(-1)?.status,'playing');
+ }finally{Context.resumeGate=undefined;await engine.dispose();}
+});
+
+test('unresolved resume times out visibly and late resume cannot start sound',async()=>{
+ const reports:EngineReport[]=[];const engine=new SonarEngine(r=>reports.push(r));
+ let release!:()=>void;Context.suspendNext=true;Context.resumeGate=new Promise<void>(r=>release=r);
+ try{
+  await engine.play(spec,undefined,'A');
+  assert.equal(reports.at(-1)?.status,'error');assert.match(reports.at(-1)?.message??'',/activar el audio/);
+  assert.equal(Context.last.sources.length,0);
+  release();await Promise.resolve();await Promise.resolve();
+  assert.equal(Context.last.sources.length,0);
+  Context.resumeGate=undefined;
+  await engine.play(spec,undefined,'A');
+  assert.equal(Context.last.sources.length,1);assert.equal(reports.at(-1)?.status,'playing');
+ }finally{Context.resumeGate=undefined;await engine.dispose();}
 });

@@ -36,8 +36,10 @@ jobs:
           SONAR_BROWSER: ${{ matrix.browser }}
         run: |
           python tests/identity_smoke.py
+          python tests/audio_output_smoke.py
           python tests/browser_smoke.py
           python tests/release_smoke.py
           python tests/foh_smoke.py
           SONAR_TEST_SUBPATH=sonar python tests/identity_smoke.py
+          SONAR_TEST_SUBPATH=sonar python tests/audio_output_smoke.py
           SONAR_TEST_SUBPATH=sonar python tests/release_smoke.py
