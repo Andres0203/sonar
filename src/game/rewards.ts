@@ -1,3 +1,4 @@
+import {feedbackQuestion,feedbackAnswerLabel} from '../academy/feedback';
 import {difficultyFor,eqQuestion} from '../academy/eq';
 import {LESSONS,byId,required,questionsFor,type Question,type Lesson} from '../academy/curriculum';
 import type {Progress,Result} from '../academy/progress';
@@ -66,7 +67,7 @@ export function adaptiveQuestions(p:Progress,l:Lesson,random:()=>number=Math.ran
  if(!weak.length)return base;
  const coverage=base.slice(0,l.options.length),rest=base.slice(l.options.length);
  const focused=Math.ceil(rest.length/2);
- const targets=Array.from({length:focused},(_,i)=>{const o=weak[i%weak.length];if(l.kind==='eq')return eqQuestion(o.id,random,difficulty);const pool=base.filter(q=>q.correctId===o.id);return pool[Math.floor(random()*pool.length)];});
+ const targets=Array.from({length:focused},(_,i)=>{const o=weak[i%weak.length];if(l.kind==='feedback')return feedbackQuestion(o.id,random,difficulty);if(l.kind==='eq')return eqQuestion(o.id,random,difficulty);const pool=base.filter(q=>q.correctId===o.id);return pool[Math.floor(random()*pool.length)];});
  const q=[...coverage,...rest.slice(0,rest.length-focused),...targets];for(let i=q.length-1;i>0;i--){const j=Math.floor(random()*(i+1));[q[i],q[j]]=[q[j],q[i]];}
  return q;
 }
@@ -77,7 +78,7 @@ export function confusionProfile(p:Progress){
   for(let i=0;i<(r.questions?.length??0);i++){
    const q=r.questions![i],a=r.answers![i];if(a.correct)continue;
    const key=l.id+':'+q.correctId+':'+a.optionId,old=pairs.get(key);
-   if(old)old.count++;else pairs.set(key,{lessonId:l.id,expected:l.options.find(o=>o.id===q.correctId)!.label,selected:l.options.find(o=>o.id===a.optionId)!.label,count:1});
+   if(old)old.count++;else pairs.set(key,{lessonId:l.id,expected:l.options.find(o=>o.id===q.correctId)!.label,selected:l.kind==='feedback'?feedbackAnswerLabel(l,a.optionId):l.options.find(o=>o.id===a.optionId)!.label,count:1});
   }
  }
  return [...pairs.values()].sort((a,b)=>b.count-a.count).slice(0,4);

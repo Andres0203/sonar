@@ -27,3 +27,10 @@
 .eq-buttons button{min-height:44px;white-space:normal;overflow-wrap:anywhere}
 .match-controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:.75rem;margin:1rem 0}
 .match-controls select{width:100%;min-width:0;min-height:44px}
+
+/* B06 — compact independent filter bands */
+.feedback-filters{display:grid;gap:.75rem;margin:1rem 0}
+.feedback-band{min-width:0;margin:0;padding:.75rem;border:1px solid var(--line,#8884);border-radius:14px}
+.feedback-band legend{padding:0 .5rem;font-weight:700}
+.feedback-band .match-controls{margin:0}
+.feedback-metrics{display:grid;gap:.25rem;margin:.75rem 0}

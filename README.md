@@ -23,7 +23,7 @@ Los rangos se entrenan con tonos dentro de la banda, evitando los extremos de 20
 
 ## B04 — Retos y entrenamiento adaptativo
 
-- XP, nivel cada 250 XP, racha de días de entrenamiento, monedas y rangos por habilidades dominadas. No hay vidas, penalizaciones ni compras reales. Los rangos actuales son provisionales sobre las quince lecciones implementadas, no una certificación profesional.
+- XP, nivel cada 250 XP, racha de días de entrenamiento, monedas y rangos por habilidades dominadas. No hay vidas, penalizaciones ni compras reales. Los rangos actuales son provisionales sobre las diecinueve lecciones implementadas, no una certificación profesional.
 - Práctica recomendada según resultados recientes y tiempo desde el último entrenamiento. Cada opción aparece al menos una vez; el resto refuerza los errores observados. Perfil de confusiones a partir del historial detallado reciente.
 - Evaluación diagnóstica opcional por competencia, sin explicaciones ni indicaciones de acierto antes del resultado final. Dominar una habilidad por diagnóstico no marca las anteriores como dominadas; la práctica no desbloquea habilidades.
 - Tres fondos cosméticos canjeables con monedas, persistentes offline. La mascota conserva su pose original y animación de respuesta.
@@ -41,12 +41,28 @@ Seis nuevas competencias integradas en Academia y Retos, con diagnóstico, prác
 - Filter Recognition: Bell, HPF, LPF, low shelf y high shelf.
 - EQ Match: igualar una referencia a ciegas mediante tres parámetros discretos (250/800/2500 Hz, ±6 dB, Q 0,7/2,8). A es la referencia filtrada y B el ajuste del usuario. Se puntúa la combinación exacta; sin curva visible antes de responder. No es todavía un ecualizador continuo ni multibanda.
 
-Aprendizaje y diagnóstico base usan nivel inicial; la práctica se adapta según los dos resultados recientes (80 % nivel medio, 90 % alto), variando magnitud de realce/atenuación, Q, frecuencia de trabajo o tipo de ruido según el ejercicio. Se mantienen todas las opciones y se refuerzan las más falladas. Las seis competencias se incorporan al historial v1 con semilla y dificultad verificadas; no se modifica puntuación ni monedas previas. Maestro ahora exige completar las 15 competencias disponibles; los otros umbrales no cambian.
+Aprendizaje y diagnóstico base usan nivel inicial; la práctica se adapta según los dos resultados recientes (80 % nivel medio, 90 % alto), variando magnitud de realce/atenuación, Q, frecuencia de trabajo o tipo de ruido según el ejercicio. Se mantienen todas las opciones y se refuerzan las más falladas. Las seis competencias se incorporan al historial v1 con semilla y dificultad verificadas; no se modifica puntuación ni monedas previas. En B05, Maestro exigía completar las 15 competencias disponibles; los otros umbrales no cambian.
 
 DSP: biquads RBJ; HPF/LPF de segundo orden con Q Butterworth (12 dB/oct asintóticos), shelves con pendiente S=1; Bell conserva Q ajustable. Los pares comparten PCM original y semilla, aplican fundidos y equiparación RMS con reducción común si exceden pico. Se mantienen los límites digitales y la reproducción única por acción explícita. La escucha completa de A/B es obligatoria; cambiar un ajuste de EQ Match invalida la escucha de B. El laboratorio expone los cinco tipos de filtro. Solo se usan ruido rosa/blanco sintético y tonos anteriores, sin grabaciones externas.
 La compensación es RMS digital, no LUFS ni sonoridad percibida; no certifica el oído ni SPL. La equivalencia perceptual y los niveles cómodos requieren pruebas físicas en equipos reales. B05 conserva el diseño y mascota existentes.
 
 Pruebas: `npm test`, `npm run build`, `CHROMIUM_PATH=/ruta/al/chromium python tests/eq_smoke.py` con preview de producción activo. No hay despliegue.
+
+## B06 — Feedback Hunter (0.6.0)
+
+Cuatro competencias adicionales (19 en total):
+- ¿Hay feedback?: ruido limpio o resonancia tonal.
+- Feedback Hunt: 125, 250, 500, 630, 800, 1000, 1250, 1600, 2000, 2500, 3150, 4000, 5000, 6300 y 8000 Hz.
+- Corrección de feedback: ajustar un Bell de recorte discreto en frecuencia, atenuación (−3/−6/−9/−12 dB) y Q (2/6/12).
+- Feedback múltiple: dos resonancias simultáneas (seis pares separados) y dos bandas independientes.
+
+La simulación mezcla una o dos sinusoides sintéticas con ruido rosa/blanco determinista durante 1,5 s. Los tonos entran con envolvente coseno suave; no hay micrófono, bucle acústico, aumento indefinido ni grabaciones externas. Las tres dificultades reducen el nivel relativo de las resonancias al ruido (−3/−9/−15 dB RMS por tono, con reparto de potencia en pares). A/B mantiene la ganancia común en ambos ejemplos: igualar RMS después del recorte enmascararía el efecto de la corrección. Se mantiene el techo digital, fundidos y una única voz mediante el motor existente. No equivale a SPL seguro ni a la dinámica de feedback real.
+
+La corrección se evalúa por respuesta de transferencia de la cascada a 48 kHz, no por coincidencia con un preset: cada objetivo debe reducirse entre 7,5–14 dB y el máximo recorte medido a media octava de cada objetivo no debe exceder 1,5 dB (excluye vecinos dentro de media octava de otro objetivo). Los criterios son didácticos y no una prescripción para sistemas reales. Después de responder se muestran las frecuencias, reducción estimada y recorte vecino; las evaluaciones diagnósticas no revelan datos entre preguntas. Los ajustes pueden escucharse antes de confirmar; modificar un filtro obliga a escuchar B otra vez. Sin curva/RTA que revele la respuesta.
+
+Aprendizaje, diagnóstico, práctica por errores y dificultad, XP, monedas, perfil e historial local v1 compartidos; se guarda semilla, dificultad y ajuste serializado, se regenera la evaluación al validar una copia. Maestro requiere las 19 competencias, umbrales restantes conservados. Los resultados previos no cambian. WebKit, iPhone/iPad/Mac, discriminación perceptual y realismo del modelo pendientes de validación física.
+
+Pruebas B06: `npm test`, `npm run build`, `CHROMIUM_PATH=/ruta/al/chromium python tests/feedback_smoke.py` contra preview de producción. Sin despliegue.
 
 ## Diseño aprobado — fase 02 (26/12/2026)
 

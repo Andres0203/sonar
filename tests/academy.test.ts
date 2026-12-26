@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {LESSONS,questionsFor,required} from '../src/academy/curriculum';
 import {begin,initialProgress,next,passed,quiz,submit,unlocked,validate} from '../src/academy/progress';
 test('curriculum covers approved landmarks, ranges, and balanced exact frequency options',()=>{
-  assert.equal(LESSONS.length,15);
+  assert.equal(LESSONS.length,19);
   for(const l of LESSONS){
     for(let trial=0;trial<20;trial++){
       const q=questionsFor(l);

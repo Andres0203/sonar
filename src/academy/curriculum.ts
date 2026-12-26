@@ -1,6 +1,7 @@
+import {FEEDBACK_LESSONS,feedbackQuestion,type FeedbackContext} from './feedback';
 import {EQ_LESSONS,eqQuestion,type EQContext} from './eq';
 export type Option = {id:string;label:string;from:number;to:number;reference:number};
-export type Lesson = {id:string;world:'ranges'|'frequencies'|'equalization';title:string;description:string;options:Option[];questions:number;kind:'range'|'exact'|'eq'};
+export type Lesson = {id:string;world:'ranges'|'frequencies'|'equalization'|'feedback';title:string;description:string;options:Option[];questions:number;kind:'range'|'exact'|'eq'|'feedback'};
 const band=(id:string,label:string,from:number,to:number,reference:number):Option=>({id,label,from,to,reference});
 export const REGIONS=[
   band('sub','Subgraves',20,60,50),
@@ -23,8 +24,9 @@ export const LESSONS:Lesson[]=[
   {id:'f4',world:'frequencies',title:'Tercios de octava · medios',description:'Aprende a separar 400, 500, 630, 800, 1.000 y 1.250 Hz.',kind:'exact',options:exact([400,500,630,800,1000,1250]),questions:12},
   {id:'f5',world:'frequencies',title:'Tercios de octava · agudos',description:'Reconoce la región de 1,6 a 8 kHz.',kind:'exact',options:exact([1600,2000,2500,3150,4000,5000,6300,8000]),questions:16},
   ...EQ_LESSONS,
+  ...FEEDBACK_LESSONS,
 ];
-export type Question={frequency:number;correctId:string;eq?:EQContext};
+export type Question={frequency:number;correctId:string;eq?:EQContext;feedback?:FeedbackContext};
 export function questionsFor(lesson:Lesson,random:()=>number=Math.random,difficulty:0|1|2=0):Question[]{
   // Every label appears at least once; shuffle each cycle so the correct answer is not predictable.
   const result:Question[]=[];
@@ -37,7 +39,7 @@ export function questionsFor(lesson:Lesson,random:()=>number=Math.random,difficu
       // Avoid boundary ambiguity and the extreme ends of hearing/equipment response in early training.
       const low=Math.max(option.from,35),high=Math.min(option.to,10000);
       const f=lesson.kind==='exact'?option.reference:Math.round(Math.exp(Math.log(low)+(Math.log(high)-Math.log(low))*(.18+.64*random())));
-      result.push(lesson.kind==='eq'?eqQuestion(option.id,random,difficulty):{frequency:f,correctId:option.id});
+      result.push(lesson.kind==='feedback'?feedbackQuestion(option.id,random,difficulty):lesson.kind==='eq'?eqQuestion(option.id,random,difficulty):{frequency:f,correctId:option.id});
       if(result.length===lesson.questions)break;
     }
   }
