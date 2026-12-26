@@ -19,7 +19,7 @@ with sync_playwright() as p:
     expect(page.locator('.welcome-card')).to_have_class('welcome-card studio-mint')
     page.get_by_role('navigation').get_by_role('button',name='Retos').click()
     # Diagnostic bypasses prerequisites, but does not reveal correctness.
-    page.get_by_label('Competencia').select_option('f4')
+    page.get_by_label('Competencia',exact=True).select_option('f4')
     page.get_by_role('button',name='Comenzar evaluación').click()
     expect(page.get_by_role('heading',name='¿Qué frecuencia escuchas?')).to_be_visible()
     page.get_by_role('checkbox').check()

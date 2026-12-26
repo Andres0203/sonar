@@ -6,7 +6,7 @@
 | B02 | Academia de rangos y frecuencias: aprender, escuchar, comparar, responder, feedback de respuesta y progreso local recuperable | Implementado en rama separada; unitarios y Chromium correctos, pendiente validación física |
 | B03 | Identidad Playful Audio, mascota border collie sin audífonos, navegación y flujo responsive accesible | Primera integración funcional; expresiones, diseño final y validación física pendientes |
 | B04 | XP, rangos, monedas, evaluación diagnóstica, aprendizaje adaptativo y retención local; primera versión utilizable | Implementado en rama B04; validación física pendiente |
-| B05 | EQ de boost/cut, frecuencia, Q, filtros e igualación, laboratorio; verificar diferencias perceptuales | Pendiente |
+| B05 | EQ de boost/cut, frecuencia, Q, filtros e igualación, laboratorio; verificar diferencias perceptuales | Implementación candidata; pendiente validación física/perceptual |
 | B06 | Feedback Hunter sintetizado con corrección de frecuencia/ganancia/Q; no bucle acústico; MVP profesional | Pendiente |
 | B07 | Dinámica: attack, release, threshold, ratio, GR, limitación, expansión, compensación de sonoridad | Pendiente |
 | B08 | Reverb y delay: tipo, decay, pre-delay, mezcla, damping, profundidad | Pendiente |
@@ -26,4 +26,6 @@ CI feature/b03-playful-audio: PASS (https://github.com/Andres0203/sonar/actions/
 
 B04: 21 pruebas unitarias totales y build correcto; práctica adaptativa, diagnóstico por competencia, recompensas cosméticas y recuperación local. La escala de rangos es provisional para las nueve lecciones actuales; no certifica capacidades profesionales.
 
-Regresión B04: cuatro smoke Chromium PASS (laboratorio, academia, identidad, gamificación); recuperación offline de sesión y cosmética verificada. CI remoto por verificar después de subir.
+Regresión B04: cuatro smoke Chromium PASS (laboratorio, academia, identidad, gamificación); recuperación offline de sesión y cosmética verificada. CI remoto PASS: [B04](https://github.com/Andres0203/sonar/actions/runs/51955144890).
+
+B05 (0.5.0): 28/28 pruebas unitarias, TypeScript/Vite correctos. DSP 44,1/48 kHz, cinco filtros, estabilidad, RMS, pico/fundidos y reconstrucción determinista. Cinco smoke Chromium PASS incluyendo seis modalidades, gate A/B, ajuste y diagnóstico sin pistas y recuperación offline; CI remoto por verificar tras subir. Sin validación perceptual/física, sin merge ni despliegue.

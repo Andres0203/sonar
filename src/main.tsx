@@ -1,11 +1,12 @@
 import React,{useEffect,useRef,useState} from 'react';
 import {createRoot} from 'react-dom/client';
 import {SonarEngine,INITIAL_VOLUME,MAX_VOLUME,type EngineReport} from './audio/engine';
-import {dbfs,FREQUENCIES,DEFAULT_SEED,type Signal} from './audio/dsp';
+import {dbfs,FREQUENCIES,DEFAULT_SEED,type Signal,type FilterKind} from './audio/dsp';
 import '@fontsource-variable/plus-jakarta-sans';
 import '@fontsource-variable/inter';
 import '@fontsource-variable/jetbrains-mono';
 import './style.css';
+import type {PlayEQ} from './academy/EQExercise';
 import {Academy} from './academy/Academy';
 import {Home,Profile,type View} from './identity/Home';
 import {readIdentity,validateIdentity,writeIdentity,type Identity} from './identity/settings';
@@ -17,6 +18,7 @@ function App(){
   const [identity,setIdentity]=useState(readIdentity);
   const [report,setReport]=useState<EngineReport>({status:'idle'});
   const [kind,setKind]=useState<Signal>('pink');
+  const [filter,setFilter]=useState<FilterKind>('bell');
   const [frequency,setFrequency]=useState(800);
   const [gain,setGain]=useState(6);
   const [q,setQ]=useState(1.4);
@@ -44,26 +46,27 @@ function App(){
   const change=(fn:()=>void)=>{engine.current?.stop();fn();};
   const play=(variant:'A'|'B')=>{
     if(!confirmed)return;
-    void engine.current?.play({kind,frequency,seconds:1.5,seed:DEFAULT_SEED},kind==='tone'?undefined:{frequency,gainDb:gain,q},variant);
+    void engine.current?.play({kind,frequency,seconds:1.5,seed:DEFAULT_SEED},kind==='tone'?undefined:{frequency,gainDb:filter==='highpass'||filter==='lowpass'?0:gain,q:filter==='highpass'||filter==='lowpass'?Math.SQRT1_2:q,kind:filter},variant);
   };
   const playing=report.status==='playing';
   const switchView=(value:View)=>{engine.current?.stop();setView(value);};
   const saveIdentity=(value:Identity)=>{try{const normalized=validateIdentity(value);writeIdentity(normalized);setIdentity(normalized);return true;}catch{return false;}};
   useEffect(()=>{document.documentElement.dataset.theme=identity.theme;},[identity.theme]);
   const playTone=(frequency:number)=>{if(confirmed&&volume>0)void engine.current?.play({kind:'tone',frequency,seconds:1.5,seed:DEFAULT_SEED},undefined,'A');};
+  const playEQ:PlayEQ=(spec,eq,variant,reference)=>{if(confirmed&&volume>0)void engine.current?.play(spec,eq,variant,reference);};
   return <div className="shell">
-    <header className="top"><div className="brand"><span className="logo" aria-hidden>∿</span><span>sonar<span className="point">.</span></span></div><span className="version">Sonar · 0.4.0</span></header>
+    <header className="top"><div className="brand"><span className="logo" aria-hidden>∿</span><span>sonar<span className="point">.</span></span></div><span className="version">Sonar · 0.5.0</span></header>
     <nav className="app-nav" aria-label="Navegación principal">{([['home','⌂','Inicio'],['academy','◆','Academia'],['lab','∿','Laboratorio'],['challenges','★','Retos'],['profile','●','Perfil']] as [View,string,string][]).map(([v,i,label])=><button key={v} aria-current={view===v?'page':undefined} onClick={()=>switchView(v)}><span aria-hidden>{i}</span>{label}</button>)}</nav>
     <main>
 
       {view==='home'&&<Home identity={identity} active={view==='home'} navigate={switchView}/>}
       {view==='profile'&&<Profile identity={identity} onSave={saveIdentity}/>}
       <section hidden={view!=='academy'&&view!=='challenges'&&view!=='lab'} className="panel safety"><div><h2>Antes de escuchar</h2><p>Baja el volumen del dispositivo y ajústalo poco a poco a un nivel cómodo. El nivel digital no mide el SPL real de tus auriculares o altavoces.</p></div><label className="check"><input type="checkbox" checked={confirmed} onChange={e=>{engine.current?.stop();setConfirmed(e.target.checked);}}/> Ya ajusté el volumen del dispositivo.</label></section>
-      <div hidden={view!=='academy'&&view!=='challenges'}><div className="global-audio"><label className="range"><span>Nivel digital <output>{Math.round(volume/MAX_VOLUME*100)}%</output></span><input type="range" min="0" max={MAX_VOLUME} step=".01" value={volume} onChange={e=>{const v=Number(e.target.value);setVolume(v);engine.current?.setVolume(v);}}/></label><button className="plain-button" onClick={()=>engine.current?.stop()} disabled={report.status==='idle'}>■ Detener</button></div><Academy active={view==='academy'||view==='challenges'} challenges={view==='challenges'} mascotName={identity.name} report={report} canPlay={confirmed&&volume>0} playTone={playTone} stop={()=>engine.current?.stop()}/></div>{view==='lab'&&<><div className="intro"><div><div className="eyebrow">MOTOR DE AUDIO</div><h1>Escucha la diferencia.</h1><p>Generador de señales y comparación A/B para comprobar el motor antes de entrenar.</p></div><div className="rings" aria-hidden><i></i><i></i><i></i><span>∿</span></div></div><div className="workbench">
+      <div hidden={view!=='academy'&&view!=='challenges'}><div className="global-audio"><label className="range"><span>Nivel digital <output>{Math.round(volume/MAX_VOLUME*100)}%</output></span><input type="range" min="0" max={MAX_VOLUME} step=".01" value={volume} onChange={e=>{const v=Number(e.target.value);setVolume(v);engine.current?.setVolume(v);}}/></label><button className="plain-button" onClick={()=>engine.current?.stop()} disabled={report.status==='idle'}>■ Detener</button></div><Academy active={view==='academy'||view==='challenges'} challenges={view==='challenges'} mascotName={identity.name} report={report} canPlay={confirmed&&volume>0} playTone={playTone} playEQ={playEQ} stop={()=>engine.current?.stop()}/></div>{view==='lab'&&<><div className="intro"><div><div className="eyebrow">MOTOR DE AUDIO</div><h1>Escucha la diferencia.</h1><p>Generador de señales y comparación A/B para comprobar el motor antes de entrenar.</p></div><div className="rings" aria-hidden><i></i><i></i><i></i><span>∿</span></div></div><div className="workbench">
         <section className="panel source"><h2>Fuente sonora</h2>
           <div className="segmented" aria-label="Tipo de señal">{([['tone','Tono'],['pink','Ruido rosa'],['white','Ruido blanco']] as const).map(([value,label])=><button type="button" key={value} aria-pressed={kind===value} onClick={()=>change(()=>setKind(value))}>{label}</button>)}</div>
           <label className="field"><span>{kind==='tone'?'Frecuencia del tono':'Frecuencia central de EQ'}</span><select value={frequency} onChange={e=>change(()=>setFrequency(Number(e.target.value)))}>{FREQUENCIES.map(f=><option key={f} value={f}>{hz(f)}</option>)}</select></label>
-          {kind!=='tone'?<><label className="range"><span>Ganancia <output>{gain>0?'+':''}{gain} dB</output></span><input type="range" min="-12" max="12" step="1" value={gain} onChange={e=>change(()=>setGain(Number(e.target.value)))}/></label><label className="range"><span>Factor Q <output>{q.toFixed(1)}</output></span><input type="range" min=".5" max="6" step=".1" value={q} onChange={e=>change(()=>setQ(Number(e.target.value)))}/></label><p className="note">A y B comparten la misma señal; B aplica EQ y ambos igualan RMS digital.</p></>:<p className="note">Escucha un tono puro. Para comparar ecualización, elige ruido rosa o blanco.</p>}
+          {kind!=='tone'?<><label className="field"><span>Tipo de filtro</span><select value={filter} onChange={e=>change(()=>setFilter(e.target.value as FilterKind))}><option value="bell">Bell</option><option value="highpass">HPF</option><option value="lowpass">LPF</option><option value="lowshelf">Low shelf</option><option value="highshelf">High shelf</option></select></label>{filter!=='highpass'&&filter!=='lowpass'&&<label className="range"><span>Ganancia <output>{gain>0?'+':''}{gain} dB</output></span><input type="range" min="-12" max="12" step="1" value={gain} onChange={e=>change(()=>setGain(Number(e.target.value)))}/></label>}{filter==='bell'&&<label className="range"><span>Factor Q <output>{q.toFixed(1)}</output></span><input type="range" min=".5" max="6" step=".1" value={q} onChange={e=>change(()=>setQ(Number(e.target.value)))}/></label>}<p className="note">A y B comparten la misma señal; B aplica EQ y ambos igualan RMS digital.</p></>:<p className="note">Escucha un tono puro. Para comparar ecualización, elige ruido rosa o blanco.</p>}
           <div className="source-summary"><span>Duración</span><strong>1,5 s</strong></div>
         </section>
         <section className="player panel dark"><div className="player-head"><h2>Escucha</h2><span className={'status '+(playing?'live':'')}>{playing?'Reproduciendo '+report.variant:report.status==='preparing'?'Preparando…':'En espera'}</span></div>
@@ -78,7 +81,7 @@ function App(){
       <section className="panel measurements"><h2>Verificación digital</h2><div className="metrics"><div><span>Muestreo real</span><strong>{report.sampleRate?report.sampleRate/1000+' kHz':'—'}</strong></div><div><span>RMS de señal</span><strong>{db(report.metrics?.rms)}</strong></div><div><span>Pico de señal</span><strong>{db(report.metrics?.peak)}</strong></div></div><p className="note">Mediciones calculadas sobre el búfer antes del volumen de salida. No equivalen a SPL ni a sonoridad perceptual.</p></section>
     </>}
     </main>
-    <footer><small>Sonar 0.4.0 · Entrenamiento adaptativo</small><small role="status">{offline}</small></footer>
+    <footer><small>Sonar 0.5.0 · Ecualización auditiva</small><small role="status">{offline}</small></footer>
   </div>;
 }
 createRoot(document.getElementById('root')!).render(<App/>);

@@ -51,7 +51,7 @@ export class SonarEngine {
     this.retire();
     this.report({status:'idle',sampleRate:this.context?.sampleRate});
   }
-  async play(spec:SourceSpec,eq:EQ|undefined,variant:'A'|'B'){
+  async play(spec:SourceSpec,eq:EQ|undefined,variant:'A'|'B',referenceEQ?:EQ){
     const id=++this.generation;
     this.retire();
     if(this.volume===0){this.report({status:'idle',message:'Sube el control de nivel desde cero.'});return;}
@@ -61,7 +61,7 @@ export class SonarEngine {
       if(ctx.state!=='running')await ctx.resume();
       if(id!==this.generation)return;
       if(ctx.state!=='running')throw new Error('El dispositivo no ha habilitado audio.');
-      const pair=preparePair(ctx.sampleRate,spec,eq);
+      const pair=preparePair(ctx.sampleRate,spec,eq,referenceEQ);
       const data=variant==='A'?pair.a:pair.b;
       const result=variant==='A'?pair.aMetrics:pair.bMetrics;
       if(result.peak>PEAK_LIMIT+1e-7)throw new Error('Nivel digital fuera del límite.');

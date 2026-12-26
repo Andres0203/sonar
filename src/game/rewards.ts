@@ -1,3 +1,4 @@
+import {difficultyFor,eqQuestion} from '../academy/eq';
 import {LESSONS,byId,required,questionsFor,type Question,type Lesson} from '../academy/curriculum';
 import type {Progress,Result} from '../academy/progress';
 export const COSMETICS=[{id:'mint',name:'Estudio menta',cost:25},{id:'aurora',name:'Estudio aurora',cost:50},{id:'gold',name:'Estudio dorado',cost:90}] as const;
@@ -21,7 +22,7 @@ export function stats(p:Progress,now=new Date()){
  }
  const today=dayNumber(localDay(now));const numbers=new Set([...days].map(dayNumber).filter(d=>d<=today));
  let streak=0;for(let d=numbers.has(today)?today:today-1;numbers.has(d);d--)streak++;
- const count=mastered.size,rank=count===9?'Maestro':count>=8?'Especialista':count>=6?'Ingeniero':count>=4?'Técnico':count>=2?'Explorador':'Aprendiz';
+ const count=mastered.size,rank=count===LESSONS.length?'Maestro':count>=8?'Especialista':count>=6?'Ingeniero':count>=4?'Técnico':count>=2?'Explorador':'Aprendiz';
  const owned=p.rewards?.owned??[];const spent=COSMETICS.filter(x=>owned.includes(x.id)).reduce((s,x)=>s+x.cost,0);
  return {xp,level:1+Math.floor(xp/250),levelXP:xp%250,coins:earned-spent,earned,mastered:count,rank,streak,today:days.has(localDay(now)),accuracy:total?correct/total:null,completed:p.results.length};
 }
@@ -57,7 +58,7 @@ export function recommend(p:Progress,eligible:Lesson[],now=new Date()):{lesson:L
 }
 /** Start with one example per option, then concentrate remaining examples on missed labels. */
 export function adaptiveQuestions(p:Progress,l:Lesson,random:()=>number=Math.random):Question[]{
- const base=questionsFor(l,random),counts=optionExperience(p,l.id);
+ const difficulty=difficultyFor(p.results.filter(r=>r.lessonId===l.id)),base=questionsFor(l,random,difficulty),counts=optionExperience(p,l.id);
  const weak=l.options.filter(o=>(counts[o.id]?.misses??0)>0).sort((a,b)=>{
   const rate=(id:string)=>counts[id].misses/counts[id].attempts;
   return rate(b.id)-rate(a.id);
@@ -65,7 +66,7 @@ export function adaptiveQuestions(p:Progress,l:Lesson,random:()=>number=Math.ran
  if(!weak.length)return base;
  const coverage=base.slice(0,l.options.length),rest=base.slice(l.options.length);
  const focused=Math.ceil(rest.length/2);
- const targets=Array.from({length:focused},(_,i)=>{const o=weak[i%weak.length];const pool=base.filter(q=>q.correctId===o.id);return pool[Math.floor(random()*pool.length)];});
+ const targets=Array.from({length:focused},(_,i)=>{const o=weak[i%weak.length];if(l.kind==='eq')return eqQuestion(o.id,random,difficulty);const pool=base.filter(q=>q.correctId===o.id);return pool[Math.floor(random()*pool.length)];});
  const q=[...coverage,...rest.slice(0,rest.length-focused),...targets];for(let i=q.length-1;i>0;i--){const j=Math.floor(random()*(i+1));[q[i],q[j]]=[q[j],q[i]];}
  return q;
 }

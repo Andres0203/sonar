@@ -19,17 +19,34 @@ B03 añade Inicio con acceso al entrenamiento y progreso real, navegación Inici
 
 B02 agrega Academia: nueve lecciones de rangos y frecuencias exactas, referencias, preguntas aleatorizadas, corrección después de intentar, umbral de dominio del 80 % y desbloqueo progresivo. El 80 % se redondea hacia arriba a aciertos completos. El progreso se guarda al responder y avanzar mediante transacciones IndexedDB; se recupera tras cerrar o recargar, incluidas las respuestas ya corregidas. La ruta permite exportar/importar JSON validado: una restauración reemplaza el estado solo con confirmación explícita. El almacén rechaza escrituras obsoletas de otra ventana. No hay servidor ni cuentas.
 
-Los rangos se entrenan con tonos dentro de la banda, evitando los extremos de 20 Hz y 20 kHz y límites ambiguos (35–10.000 Hz); la tabla pedagógica conserva límites nominales. Los niveles exactos cubren anclas, octavas y tercios seleccionados 63–8.000 Hz. No es una prueba audiométrica y el resultado depende del equipo, entorno y audición. Esta primera academia utiliza solo tonos puros; ejercicios con material original de mayor complejidad y ruido filtrado se incorporan en bloques posteriores. B04 añade diagnóstico de las nueve competencias de frecuencia.
+Los rangos se entrenan con tonos dentro de la banda, evitando los extremos de 20 Hz y 20 kHz y límites ambiguos (35–10.000 Hz); la tabla pedagógica conserva límites nominales. Los niveles exactos cubren anclas, octavas y tercios seleccionados 63–8.000 Hz. No es una prueba audiométrica y el resultado depende del equipo, entorno y audición. La academia B02 utiliza tonos puros; B05 incorpora ruido filtrado determinista. Material musical original o de mayor complejidad queda pendiente. B04 añade diagnóstico de las nueve competencias de frecuencia.
 
 ## B04 — Retos y entrenamiento adaptativo
 
-- XP, nivel cada 250 XP, racha de días de entrenamiento, monedas y rangos por habilidades dominadas. No hay vidas, penalizaciones ni compras reales. Los rangos actuales son provisionales sobre las nueve lecciones implementadas, no una certificación profesional.
+- XP, nivel cada 250 XP, racha de días de entrenamiento, monedas y rangos por habilidades dominadas. No hay vidas, penalizaciones ni compras reales. Los rangos actuales son provisionales sobre las quince lecciones implementadas, no una certificación profesional.
 - Práctica recomendada según resultados recientes y tiempo desde el último entrenamiento. Cada opción aparece al menos una vez; el resto refuerza los errores observados. Perfil de confusiones a partir del historial detallado reciente.
 - Evaluación diagnóstica opcional por competencia, sin explicaciones ni indicaciones de acierto antes del resultado final. Dominar una habilidad por diagnóstico no marca las anteriores como dominadas; la práctica no desbloquea habilidades.
 - Tres fondos cosméticos canjeables con monedas, persistentes offline. La mascota conserva su pose original y animación de respuesta.
 - Los resultados históricos anteriores a B04 conservan su puntuación; no se inventan datos de errores específicos. Datos locales, sin cuentas, servidor ni IA externa.
 
 Pruebas: `npm test`, `npm run build` y `CHROMIUM_PATH=/ruta/al/chromium python tests/game_smoke.py` con preview activo.
+
+## B05 — Ecualización auditiva (0.5.0)
+
+Seis nuevas competencias integradas en Academia y Retos, con diagnóstico, práctica seleccionable, recompensas, feedback de respuesta y guardado local:
+- Frequency Hunt: Bell realzado en 125/250/500/800/1000/2000/4000 Hz.
+- Boost or Cut: signo de ganancia con frecuencia conocida.
+- Gain Match: estimar +3/+6/+9/+12 dB en Bell, frecuencia y Q conocidos.
+- Q Factor: distinguir Q 0,5 / 1,4 / 4 con frecuencia y realce conocidos.
+- Filter Recognition: Bell, HPF, LPF, low shelf y high shelf.
+- EQ Match: igualar una referencia a ciegas mediante tres parámetros discretos (250/800/2500 Hz, ±6 dB, Q 0,7/2,8). A es la referencia filtrada y B el ajuste del usuario. Se puntúa la combinación exacta; sin curva visible antes de responder. No es todavía un ecualizador continuo ni multibanda.
+
+Aprendizaje y diagnóstico base usan nivel inicial; la práctica se adapta según los dos resultados recientes (80 % nivel medio, 90 % alto), variando magnitud de realce/atenuación, Q, frecuencia de trabajo o tipo de ruido según el ejercicio. Se mantienen todas las opciones y se refuerzan las más falladas. Las seis competencias se incorporan al historial v1 con semilla y dificultad verificadas; no se modifica puntuación ni monedas previas. Maestro ahora exige completar las 15 competencias disponibles; los otros umbrales no cambian.
+
+DSP: biquads RBJ; HPF/LPF de segundo orden con Q Butterworth (12 dB/oct asintóticos), shelves con pendiente S=1; Bell conserva Q ajustable. Los pares comparten PCM original y semilla, aplican fundidos y equiparación RMS con reducción común si exceden pico. Se mantienen los límites digitales y la reproducción única por acción explícita. La escucha completa de A/B es obligatoria; cambiar un ajuste de EQ Match invalida la escucha de B. El laboratorio expone los cinco tipos de filtro. Solo se usan ruido rosa/blanco sintético y tonos anteriores, sin grabaciones externas.
+La compensación es RMS digital, no LUFS ni sonoridad percibida; no certifica el oído ni SPL. La equivalencia perceptual y los niveles cómodos requieren pruebas físicas en equipos reales. B05 conserva el diseño y mascota existentes.
+
+Pruebas: `npm test`, `npm run build`, `CHROMIUM_PATH=/ruta/al/chromium python tests/eq_smoke.py` con preview de producción activo. No hay despliegue.
 
 ## Diseño aprobado — fase 02 (26/12/2026)
 
@@ -50,7 +67,7 @@ B01 usa síntesis PCM determinista y EQ biquad RBJ fuera del grafo en tiempo rea
 ## Contrato de audio B01
 
 - 1,5 s por ejemplo en UI; DSP acepta 0,25–4 s, frecuencias finitas 20 Hz–min(20 kHz, 0,45 × Fs), EQ ±12 dB, Q 0,25–12, semilla determinista. Pruebas a 44,1/48 kHz.
-- B comparte fuente exacta con A, se procesa con EQ y se iguala RMS digital; si es necesario, ambos reducen nivel por el mismo factor. No equivale a igual sonoridad perceptual: validar con material real y método específico en B05/B07.
+- B comparte fuente exacta con A, se procesa con EQ y se iguala RMS digital; si es necesario, ambos reducen nivel por el mismo factor. No equivale a igual sonoridad perceptual: la validación auditiva física y con material real sigue pendiente.
 - Fundidos coseno 25 ms en bordes y fade de 20 ms al detener. Búfer pico máximo 0,2 FS (aprox. −14 dBFS); volumen master limitado a 0,5 (pico de muestra teórico máximo −20 dBFS para una voz). Por diseño B01 no tiene mezcla simultánea ni señales externas; se evita un limitador compresivo que cambie la dinámica de los ejercicios. Los módulos futuros necesitan protección reevaluada.
 - La reproducción requiere confirmación del ajuste inicial y activación manual; detener al ocultar página o perder foco; sin reproducción automática ni uso del micrófono.
 - dBFS no mide SPL y el volumen digital no garantiza seguridad física ni sonoridad; el usuario debe comenzar con nivel de dispositivo bajo. Evitar señales reales de feedback.

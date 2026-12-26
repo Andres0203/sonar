@@ -1,3 +1,4 @@
+import {validEQQuestion} from './eq';
 import {LESSONS,byId,questionsFor,required,type Question} from './curriculum';
 import {adaptiveQuestions,localDay,validDay,validateRewards,type Rewards} from '../game/rewards';
 export type Mode='lesson'|'practice'|'diagnostic';
@@ -30,6 +31,7 @@ export function next(progress:Progress,finishedAt=new Date().toISOString()):Prog
   if(s.index+1===s.questions.length)return {...progress,session:null,results:[...progress.results,{lessonId:s.lessonId,score:s.answers.filter(a=>a.correct).length,total:s.questions.length,finishedAt,day:localDay(new Date(finishedAt)),mode:s.mode??'lesson',questions:s.questions,answers:s.answers}]};
   return {...progress,session:{...s,index:s.index+1,phase:'quiz'}};
 }
+function validQuestion(l:NonNullable<ReturnType<typeof byId>>,q:Question){const o=l.options.find(o=>o.id===q.correctId);return !!o&&(l.kind==='eq'?validEQQuestion(q):q.eq===undefined&&Number.isFinite(q.frequency)&&q.frequency>=o.from&&q.frequency<=o.to);}
 export function validate(value:unknown):Progress{
   if(!value||typeof value!=='object')throw new Error('Progreso no válido.');
   const p=value as Progress;
@@ -39,16 +41,15 @@ export function validate(value:unknown):Progress{
     const l=byId(r.lessonId);
     if(!l||r.total!==l.questions||!Number.isInteger(r.score)||r.score<0||r.score>r.total||typeof r.finishedAt!=='string'||!Number.isFinite(Date.parse(r.finishedAt)))throw new Error('Resultado no válido.');
     if(!legalMode(r.mode)||(r.day!==undefined&&!validDay(r.day)))throw new Error('Fecha o modo no válido.');
-    if((r.questions!==undefined)!==(r.answers!==undefined))throw new Error('Detalle incompleto.');
+    if(l.kind==='eq'&&r.questions===undefined||(r.questions!==undefined)!==(r.answers!==undefined))throw new Error('Detalle incompleto.');
     if(r.questions!==undefined){if(!Array.isArray(r.questions)||!Array.isArray(r.answers)||r.questions.length!==r.total||r.answers.length!==r.total)throw new Error('Detalle no válido.');
-      for(let i=0;i<r.total;i++){const q=r.questions[i],a=r.answers[i],o=l.options.find(o=>o.id===q.correctId);if(!o||!Number.isFinite(q.frequency)||q.frequency<o.from||q.frequency>o.to||!l.options.some(o=>o.id===a.optionId)||a.correct!==(a.optionId===q.correctId))throw new Error('Detalle no válido.');}if(r.answers.filter(a=>a.correct).length!==r.score)throw new Error('Puntuación inconsistente.');}
+      for(let i=0;i<r.total;i++){const q=r.questions[i],a=r.answers[i];if(!validQuestion(l,q)||!l.options.some(o=>o.id===a.optionId)||a.correct!==(a.optionId===q.correctId))throw new Error('Detalle no válido.');}if(r.answers.filter(a=>a.correct).length!==r.score)throw new Error('Puntuación inconsistente.');}
   }
   if(p.session!==null){
     const s=p.session,l=s&&byId(s.lessonId);
     if(!l||!legalMode(s.mode)||!['learn','quiz','feedback'].includes(s.phase)||!Number.isInteger(s.index)||s.index<0||s.index>=l.questions||!Array.isArray(s.questions)||s.questions.length!==l.questions||!Array.isArray(s.answers)||s.answers.length!==s.index+(s.phase==='feedback'?1:0)||s.phase==='learn'&&s.index!==0)throw new Error('Sesión no válida.');
     for(const q of s.questions){
-      const o=l.options.find(o=>o.id===q.correctId);
-      if(!o||!Number.isFinite(q.frequency)||q.frequency<o.from||q.frequency>o.to)throw new Error('Pregunta no válida.');
+      if(!validQuestion(l,q))throw new Error('Pregunta no válida.');
     }
     for(let i=0;i<s.answers.length;i++){const a=s.answers[i];if(!l.options.some(o=>o.id===a.optionId)||a.correct!==(a.optionId===s.questions[i].correctId))throw new Error('Respuesta no válida.');}
   }

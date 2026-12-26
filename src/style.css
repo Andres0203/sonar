@@ -20,3 +20,10 @@
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .game-numbers small{color:#bbc4cc}:root:not([data-theme=light]) .section-line strong{color:#ffb095}}
 @media(max-width:680px){.app-nav{gap:3px;padding:5px}.app-nav button{font-size:10px}.reward-list{gap:6px}.reward-choice{font-size:12px;min-height:88px}}
 .confusion-list{display:flex;flex-direction:column;gap:7px;margin-top:14px}.confusion-list>div{display:flex;justify-content:space-between;gap:12px;padding:10px;border-radius:10px;background:#ffefe1;color:#78442f;font-size:13px}
+
+/* B05 — same Academy panels and touch targets, with two independent listening actions */
+.eq-reference{display:grid;gap:.65rem;padding:.8rem;border:1px solid var(--line, #8884);border-radius:14px}
+.eq-buttons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem;width:100%}
+.eq-buttons button{min-height:44px;white-space:normal;overflow-wrap:anywhere}
+.match-controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:.75rem;margin:1rem 0}
+.match-controls select{width:100%;min-width:0;min-height:44px}
