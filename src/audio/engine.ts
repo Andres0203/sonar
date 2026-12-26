@@ -1,0 +1,95 @@
+import {PEAK_LIMIT,preparePair,type SourceSpec,type EQ,type Metrics} from './dsp';
+export const MAX_VOLUME=.5;
+export const INITIAL_VOLUME=.2;
+export type EngineStatus = 'idle' | 'preparing' | 'playing' | 'error';
+export type EngineReport = {status:EngineStatus;sampleRate?:number;metrics?:Metrics;message?:string;variant?:'A'|'B'};
+type Voice={source:AudioBufferSourceNode; gate:GainNode; start:number};
+/** Only a single requested voice may start. A replacement starts after the old fade. */
+export class SonarEngine {
+  private context?:AudioContext;
+  private master?:GainNode;
+  private voice?:Voice;
+  private generation=0;
+  private volume=INITIAL_VOLUME;
+  private report:(r:EngineReport)=>void;
+  constructor(report:(r:EngineReport)=>void){this.report=report;}
+  private ensure(){
+    if(!this.context || this.context.state==='closed'){
+      this.context=new AudioContext();
+      this.master=this.context.createGain();
+      this.master.gain.value=this.volume;
+      this.master.connect(this.context.destination);
+      this.context.addEventListener('statechange',()=>{
+        if(this.context?.state!=='running')this.stop();
+      });
+    }
+    return this.context;
+  }
+  setVolume(value:number){
+    if(!Number.isFinite(value))return;
+    this.volume=Math.max(0,Math.min(MAX_VOLUME,value));
+    if(this.context&&this.master){
+      const now=this.context.currentTime;
+      if(typeof this.master.gain.cancelAndHoldAtTime==='function')this.master.gain.cancelAndHoldAtTime(now);
+      else {const current=this.master.gain.value;this.master.gain.cancelScheduledValues(now);this.master.gain.setValueAtTime(current,now);}
+      this.master.gain.linearRampToValueAtTime(this.volume,now+.02);
+    }
+    if(this.volume===0)this.stop();
+  }
+  private retire(){
+    const voice=this.voice,ctx=this.context;
+    if(!voice||!ctx)return;
+    this.voice=undefined;
+    const now=ctx.currentTime;
+    if(voice.start>now){voice.source.stop(now);return;}
+    voice.gate.gain.setValueAtTime(1,now);
+    voice.gate.gain.linearRampToValueAtTime(0,now+.02);
+    voice.source.stop(now+.025);
+  }
+  stop(){
+    ++this.generation;
+    this.retire();
+    this.report({status:'idle',sampleRate:this.context?.sampleRate});
+  }
+  async play(spec:SourceSpec,eq:EQ|undefined,variant:'A'|'B'){
+    const id=++this.generation;
+    this.retire();
+    if(this.volume===0){this.report({status:'idle',message:'Sube el control de nivel desde cero.'});return;}
+    this.report({status:'preparing'});
+    try{
+      const ctx=this.ensure();
+      if(ctx.state!=='running')await ctx.resume();
+      if(id!==this.generation)return;
+      if(ctx.state!=='running')throw new Error('El dispositivo no ha habilitado audio.');
+      const pair=preparePair(ctx.sampleRate,spec,eq);
+      const data=variant==='A'?pair.a:pair.b;
+      const result=variant==='A'?pair.aMetrics:pair.bMetrics;
+      if(result.peak>PEAK_LIMIT+1e-7)throw new Error('Nivel digital fuera del límite.');
+      const buffer=ctx.createBuffer(1,data.length,ctx.sampleRate);
+      buffer.copyToChannel(data,0);
+      const source=ctx.createBufferSource(),gate=ctx.createGain();
+      source.buffer=buffer;gate.gain.value=1;source.connect(gate);gate.connect(this.master!);
+      const start=ctx.currentTime+.035;
+      this.voice={source,gate,start};
+      source.onended=()=>{
+        source.disconnect();gate.disconnect();
+        if(this.voice?.source===source){
+          this.voice=undefined;
+          if(id===this.generation)this.report({status:'idle',sampleRate:ctx.sampleRate,metrics:result});
+        }
+      };
+      source.start(start);
+      this.report({status:'playing',sampleRate:ctx.sampleRate,metrics:result,variant});
+    }catch(error){
+      if(id===this.generation){
+        this.retire();
+        this.report({status:'error',message:error instanceof Error?error.message:'Audio no disponible.'});
+      }
+    }
+  }
+  async dispose(){
+    this.stop();
+    if(this.context?.state!=='closed')await this.context?.close();
+    this.context=undefined;this.master=undefined;
+  }
+}

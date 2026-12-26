@@ -1,0 +1,68 @@
+import React,{useEffect,useRef,useState} from 'react';
+import {createRoot} from 'react-dom/client';
+import {SonarEngine,INITIAL_VOLUME,MAX_VOLUME,type EngineReport} from './audio/engine';
+import {dbfs,FREQUENCIES,DEFAULT_SEED,type Signal} from './audio/dsp';
+import './style.css';
+
+const db=(v?:number)=>v===undefined?'—':v===0?'−∞':dbfs(v).toFixed(1)+' dBFS';
+const hz=(v:number)=>v>=1000?(v/1000).toLocaleString('es-CO')+' kHz':v+' Hz';
+function App(){
+  const [report,setReport]=useState<EngineReport>({status:'idle'});
+  const [kind,setKind]=useState<Signal>('pink');
+  const [frequency,setFrequency]=useState(800);
+  const [gain,setGain]=useState(6);
+  const [q,setQ]=useState(1.4);
+  const [volume,setVolume]=useState(INITIAL_VOLUME);
+  const [confirmed,setConfirmed]=useState(false);
+  const engine=useRef<SonarEngine|null>(null);
+  const [offline,setOffline]=useState('Preparando modo sin conexión…');
+  useEffect(()=>{
+    const audio=new SonarEngine(setReport);engine.current=audio;
+    const hide=()=>{if(document.hidden)audio.stop();};
+    const leave=()=>audio.stop();
+    document.addEventListener('visibilitychange',hide);
+    window.addEventListener('pagehide',leave);
+    window.addEventListener('blur',leave);
+    return()=>{document.removeEventListener('visibilitychange',hide);window.removeEventListener('pagehide',leave);window.removeEventListener('blur',leave);void audio.dispose();engine.current=null;};
+  },[]);
+  useEffect(()=>{
+    if(!import.meta.env.PROD||!('serviceWorker'in navigator)){setOffline('Modo de desarrollo · caché no activada');return;}
+    let active=true;
+    navigator.serviceWorker.register(new URL('sw.js',document.baseURI)).then(()=>navigator.serviceWorker.ready).then(()=>{
+      if(active)setOffline('Disponible sin conexión');
+    }).catch(()=>{if(active)setOffline('Caché no disponible · usa HTTPS o localhost');});
+    return()=>{active=false;};
+  },[]);
+  const change=(fn:()=>void)=>{engine.current?.stop();fn();};
+  const play=(variant:'A'|'B')=>{
+    if(!confirmed)return;
+    void engine.current?.play({kind,frequency,seconds:1.5,seed:DEFAULT_SEED},kind==='tone'?undefined:{frequency,gainDb:gain,q},variant);
+  };
+  const playing=report.status==='playing';
+  return <div className="shell">
+    <header className="top"><div className="brand"><span className="logo" aria-hidden>∿</span><span>sonar<span className="point">.</span></span></div><span className="version">Laboratorio · B01</span></header>
+    <main>
+      <div className="intro"><div><div className="eyebrow">MOTOR DE AUDIO</div><h1>Escucha la diferencia.</h1><p>Generador de señales y comparación A/B para comprobar el motor antes de entrenar.</p></div><div className="rings" aria-hidden><i></i><i></i><i></i><span>∿</span></div></div>
+      <section className="panel safety"><div><h2>Antes de escuchar</h2><p>Baja el volumen del dispositivo y ajústalo poco a poco a un nivel cómodo. El nivel digital no mide el SPL real de tus auriculares o altavoces.</p></div><label className="check"><input type="checkbox" checked={confirmed} onChange={e=>{engine.current?.stop();setConfirmed(e.target.checked);}}/> Ya ajusté el volumen del dispositivo.</label></section>
+      <div className="workbench">
+        <section className="panel source"><h2>Fuente sonora</h2>
+          <div className="segmented" aria-label="Tipo de señal">{([['tone','Tono'],['pink','Ruido rosa'],['white','Ruido blanco']] as const).map(([value,label])=><button type="button" key={value} aria-pressed={kind===value} onClick={()=>change(()=>setKind(value))}>{label}</button>)}</div>
+          <label className="field"><span>{kind==='tone'?'Frecuencia del tono':'Frecuencia central de EQ'}</span><select value={frequency} onChange={e=>change(()=>setFrequency(Number(e.target.value)))}>{FREQUENCIES.map(f=><option key={f} value={f}>{hz(f)}</option>)}</select></label>
+          {kind!=='tone'?<><label className="range"><span>Ganancia <output>{gain>0?'+':''}{gain} dB</output></span><input type="range" min="-12" max="12" step="1" value={gain} onChange={e=>change(()=>setGain(Number(e.target.value)))}/></label><label className="range"><span>Factor Q <output>{q.toFixed(1)}</output></span><input type="range" min=".5" max="6" step=".1" value={q} onChange={e=>change(()=>setQ(Number(e.target.value)))}/></label><p className="note">A y B comparten la misma señal; B aplica EQ y ambos igualan RMS digital.</p></>:<p className="note">Escucha un tono puro. Para comparar ecualización, elige ruido rosa o blanco.</p>}
+          <div className="source-summary"><span>Duración</span><strong>1,5 s</strong></div>
+        </section>
+        <section className="player panel dark"><div className="player-head"><h2>Escucha</h2><span className={'status '+(playing?'live':'')}>{playing?'Reproduciendo '+report.variant:report.status==='preparing'?'Preparando…':'En espera'}</span></div>
+          <div className={'signal '+(playing?'active':'')} aria-hidden>{Array.from({length:38},(_,i)=><i key={i} style={{height:(12+65*Math.abs(Math.sin(i*.71)*Math.sin(i*.21+.5)))+'%',animationDelay:i*17+'ms'}}/>)}</div>
+          <div className="play-buttons"><button className="primary" disabled={!confirmed||volume===0} onClick={()=>play('A')}>▶ {kind==='tone'?'Reproducir tono':'A · Original'}</button>{kind!=='tone'&&<button className="secondary" disabled={!confirmed||volume===0} onClick={()=>play('B')}>▶ B · EQ</button>}</div>
+          <button className="stop" onClick={()=>engine.current?.stop()} disabled={report.status==='idle'}>■ Detener</button>
+          <label className="range volume"><span>Nivel digital <output>{Math.round(volume/MAX_VOLUME*100)}%</output></span><input type="range" min="0" max={MAX_VOLUME} step=".01" value={volume} onChange={e=>{const v=Number(e.target.value);setVolume(v);engine.current?.setVolume(v);}}/></label>
+          {report.message&&<p className="error" role="alert">{report.message}</p>}
+          <p className="sr-only" role="status">{report.status==='playing'?'Reproduciendo '+report.variant:report.status==='error'?'Error de audio':report.status==='preparing'?'Preparando audio':'Audio detenido'}</p>
+        </section>
+      </div>
+      <section className="panel measurements"><h2>Verificación digital</h2><div className="metrics"><div><span>Muestreo real</span><strong>{report.sampleRate?report.sampleRate/1000+' kHz':'—'}</strong></div><div><span>RMS de señal</span><strong>{db(report.metrics?.rms)}</strong></div><div><span>Pico de señal</span><strong>{db(report.metrics?.peak)}</strong></div></div><p className="note">Mediciones calculadas sobre el búfer antes del volumen de salida. No equivalen a SPL ni a sonoridad perceptual.</p></section>
+    </main>
+    <footer><small>Sonar 0.1.0 · Base técnica</small><small role="status">{offline}</small></footer>
+  </div>;
+}
+createRoot(document.getElementById('root')!).render(<App/>);
