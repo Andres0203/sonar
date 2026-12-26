@@ -9,6 +9,8 @@ with release_origin() as origin, sync_playwright() as p:
     errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
     page.goto(origin.url)
     expect(page.get_by_role('heading',name='Escucha. Entrena. Domina.')).to_be_visible()
+    expect(page.get_by_text('Sasha y Nieve',exact=True)).to_be_visible()
+    assert page.locator('link[rel=apple-touch-icon]').get_attribute('href') == './icon-180.png'
     expect(page.get_by_role('heading',name='Escucha con audífonos')).to_be_visible()
     page.wait_for_function("document.querySelector('.welcome-card img').complete && document.querySelector('.welcome-card img').naturalWidth > 0")
     page.get_by_role('navigation').get_by_role('button',name='Perfil').click()

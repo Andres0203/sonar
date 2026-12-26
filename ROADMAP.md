@@ -43,3 +43,5 @@ B10 (0.10.0): 65/65 pruebas unitarias y build correcto. DSP 44,1/48 kHz, A invar
 B11 (1.0.0-rc.1): npm ci, check, 68/68 pruebas y build correctos. 15 ejecuciones smoke Chromium PASS (B08/B09 en tres grupos), 40 combinaciones responsive/tema/vista, recuperación de copia, conflicto de escritura y worker offline. FOH 108 ajustes idénticos a B10 en ambos muestreos; benchmark de 288 respuestas: 11.892 ms fría / 1,10 ms incremental. WebKit local bloqueado por bibliotecas de sistema; CI matrix verifica Chromium/WebKit en runner con dependencias. Pendiente resultado CI remoto y aceptación física/perceptual F01–F15 en VALIDATION.md, sin merge ni despliegue.
 
 **RC2 / fase 04:** dúo basado en las border collies reales del PO, nombres independientes, recomendación de audífonos estéreo a volumen cómodo. Preparar GitHub Pages para versión final tras F01–F15; mantener RC privada y sin merge.
+
+**1.0.0:** publicación en Pages autorizada por el PO. Verificar CI, instalación y resultado HTTPS; registrar resultados físicos específicos cuando el PO los aporte.

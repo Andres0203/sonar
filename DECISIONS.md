@@ -30,3 +30,5 @@
 
 | D026 | RC2: dos mascotas basadas en referencia del PO, sin audífonos; nombres editables independientes, preferencias v1 compatibles. Audífonos estéreo recomendados para entrenar, altavoces estéreo válidos. | Autorizado por el PO |
 | D027 | Destino de 1.0.0 estable: GitHub Pages; flujo manual en main tras aceptación física. RC se mantiene privada, sin publicación pública automática. | Autorizado por el PO; aceptación física pendiente |
+
+| D028 | El PO autorizó publicar 1.0.0 en GitHub Pages y nombrar mascotas Sasha (negra y blanca) y Nieve (blanca merle); iconos Home Screen con ambas. | Autorizado; resultados físicos individuales no documentados |

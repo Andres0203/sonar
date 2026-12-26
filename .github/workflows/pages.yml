@@ -1,9 +1,11 @@
 name: Publish stable Sonar to GitHub Pages
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
     inputs:
-      accepted_physical_validation:
-        description: "F01–F15 accepted by the product owner"
+      publish_stable:
+        description: "Publish stable version authorized by the product owner"
         required: true
         type: boolean
         default: false
@@ -17,7 +19,7 @@ concurrency:
 
 jobs:
   build:
-    if: github.ref == 'refs/heads/main' && inputs.accepted_physical_validation == true
+    if: github.ref == 'refs/heads/main' && ((github.event_name == 'push' && contains(github.event.head_commit.message, '[release 1.0.0]')) || (github.event_name == 'workflow_dispatch' && inputs.publish_stable == true))
     runs-on: ubuntu-latest
     permissions:
       contents: read

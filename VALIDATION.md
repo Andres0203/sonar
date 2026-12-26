@@ -1,6 +1,6 @@
 # Sonar — B11: protocolo de aceptación física
 
-Candidata 1.0.0-rc.2. No es una versión final ni un certificado de aptitud auditiva. No fusionar ni desplegar sin autorización explícita del PO.
+Protocolo de aceptación física para 1.0.0. El PO autorizó publicación en GitHub Pages. No se recibió registro individual de F01–F15; conservar los resultados como pendientes hasta su documentación. No es un certificado de aptitud auditiva.
 
 ## Antes de escuchar
 

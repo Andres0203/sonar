@@ -10,3 +10,5 @@
 - RC1 privado desplegado para validación física; CI final 52008562187 PASS (Chromium, WebKit y verify). RC2 implementa el dúo del PO, nombres individuales compatibles v1, mensaje de escucha con audífonos recomendados y flujo manual de Pages para estable. DSP sin modificaciones. Falta validación física y aceptación; mantener la candidata privada y no fusionar main.
 
 - RC2 local: 69/69 unitarios, check y build correctos; smoke Chromium de identidad en raíz y /sonar/, y release en /sonar/, todos PASS. CI remota pendiente de ejecución.
+
+- 1.0.0: PO autorizó GitHub Pages y el icono de inicio iPhone con Sasha y Nieve (nombres oficiales). La RC2 privada queda como respaldo; CI RC2 52011427334 PASS. El registro individual de validación física no ha sido aportado; no afirmar PASS en F01–F15 sin evidencia. La rama main previa registraba CI B01 51954213185 PASS (ecb1144); se conserva ese antecedente.
