@@ -1,3 +1,4 @@
+import {prepareDynamics,type DynamicsScene} from './dynamics';
 import {prepareFeedback,type FeedbackScene} from './feedback';
 import {PEAK_LIMIT,preparePair,type SourceSpec,type EQ,type Metrics,type Pair,metrics} from './dsp';
 export const MAX_VOLUME=.5;
@@ -57,6 +58,9 @@ export class SonarEngine {
   }
   async playFeedback(scene:FeedbackScene,correction:readonly EQ[]|undefined,variant:'A'|'B'){
     return this.playPair(rate=>prepareFeedback(rate,scene,correction),variant);
+  }
+  async playDynamics(scene:DynamicsScene,makeup:number|undefined,variant:'A'|'B'){
+    return this.playPair(rate=>prepareDynamics(rate,scene,makeup),variant);
   }
   private async playPair(prepare:(rate:number)=>Pair,variant:'A'|'B'){
     const id=++this.generation;

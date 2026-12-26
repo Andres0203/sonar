@@ -23,7 +23,7 @@ Los rangos se entrenan con tonos dentro de la banda, evitando los extremos de 20
 
 ## B04 — Retos y entrenamiento adaptativo
 
-- XP, nivel cada 250 XP, racha de días de entrenamiento, monedas y rangos por habilidades dominadas. No hay vidas, penalizaciones ni compras reales. Los rangos actuales son provisionales sobre las diecinueve lecciones implementadas, no una certificación profesional.
+- XP, nivel cada 250 XP, racha de días de entrenamiento, monedas y rangos por habilidades dominadas. No hay vidas, penalizaciones ni compras reales. Los rangos actuales son provisionales sobre las veintisiete lecciones implementadas, no una certificación profesional.
 - Práctica recomendada según resultados recientes y tiempo desde el último entrenamiento. Cada opción aparece al menos una vez; el resto refuerza los errores observados. Perfil de confusiones a partir del historial detallado reciente.
 - Evaluación diagnóstica opcional por competencia, sin explicaciones ni indicaciones de acierto antes del resultado final. Dominar una habilidad por diagnóstico no marca las anteriores como dominadas; la práctica no desbloquea habilidades.
 - Tres fondos cosméticos canjeables con monedas, persistentes offline. La mascota conserva su pose original y animación de respuesta.
@@ -60,9 +60,27 @@ La simulación mezcla una o dos sinusoides sintéticas con ruido rosa/blanco det
 
 La corrección se evalúa por respuesta de transferencia de la cascada a 48 kHz, no por coincidencia con un preset: cada objetivo debe reducirse entre 7,5–14 dB y el máximo recorte medido a media octava de cada objetivo no debe exceder 1,5 dB (excluye vecinos dentro de media octava de otro objetivo). Los criterios son didácticos y no una prescripción para sistemas reales. Después de responder se muestran las frecuencias, reducción estimada y recorte vecino; las evaluaciones diagnósticas no revelan datos entre preguntas. Los ajustes pueden escucharse antes de confirmar; modificar un filtro obliga a escuchar B otra vez. Sin curva/RTA que revele la respuesta.
 
-Aprendizaje, diagnóstico, práctica por errores y dificultad, XP, monedas, perfil e historial local v1 compartidos; se guarda semilla, dificultad y ajuste serializado, se regenera la evaluación al validar una copia. Maestro requiere las 19 competencias, umbrales restantes conservados. Los resultados previos no cambian. WebKit, iPhone/iPad/Mac, discriminación perceptual y realismo del modelo pendientes de validación física.
+Aprendizaje, diagnóstico, práctica por errores y dificultad, XP, monedas, perfil e historial local v1 compartidos; se guarda semilla, dificultad y ajuste serializado, se regenera la evaluación al validar una copia. En B06, Maestro requería 19 competencias; umbrales restantes conservados. Los resultados previos no cambian. WebKit, iPhone/iPad/Mac, discriminación perceptual y realismo del modelo pendientes de validación física.
 
 Pruebas B06: `npm test`, `npm run build`, `CHROMIUM_PATH=/ruta/al/chromium python tests/feedback_smoke.py` contra preview de producción. Sin despliegue.
+
+## B07 — Dinámica auditiva (0.7.0)
+
+Ocho competencias nuevas (27 en total):
+- ¿Hay compresión?: distinguir bypass y compresión con RMS igualado.
+- Threshold: −30/−20/−10 dBFS internos.
+- Ratio: 2:1, 4:1, 10:1.
+- Attack: 1/20/80 ms, Release: 30/120/400 ms.
+- Gain Reduction: estimar 3/6/9 dB de reducción sostenida sin makeup.
+- Compresor, limitador o expansor: reconocer bypass, compresor, limitador de pico de muestra y expansor descendente.
+- Makeup Gain: ajustar +3/+6/+9 dB para igualar el RMS de una referencia. Umbral calibrado por búsqueda acotada al generar el ejemplo; la referencia A conserva exactamente el mismo PCM al cambiar la ganancia B.
+
+Procesamiento determinista PCM de 2,4 s: sintetiza transitorios y pasajes suaves (portadora tonal/noise no musical) y un tono sostenido para GR. Procesador feed-forward con detector de pico de caída de 30 ms, rodilla dura, curva estática y suavizado de reducción en dB, constantes nominales de ataque/release al 63,2 % de un escalón de objetivo de ganancia (el detector afecta a la recuperación real). Limitador con ataque instantáneo de ganancia, techo de pico de muestra antes de makeup y release; no true peak, lookahead, modelado analógico ni multibanda. Expansión descendente con reducción máxima de 60 dB. Los umbrales son del motor interno antes de normalizar la salida; no son niveles reales del reproductor.
+
+Compensación RMS digital en identificación, threshold, ratio, attack, release y clasificación de procesadores; no se compensa automáticamente en GR y Makeup Gain porque la diferencia de nivel es parte del ejercicio. Se conserva ganancia común y techo de pico 0,2 FS; en Makeup Gain se reserva margen para la ganancia máxima, evitando que cambiar B modifique el nivel de A. El límite del volumen master y fundidos anteriores siguen intactos. Métricas postrespuesta: GR máxima, pérdida RMS antes de makeup, makeup aplicado, calculadas a 48 kHz. En diagnóstico no se muestran pistas durante las preguntas. Validación perceptual y RMS frente a sonoridad percibida aún pendientes.
+
+Historial v1, semilla/dificultad verificadas, práctica adaptativa por errores y textura/variables de fuente según ejercicio. GR sostenida conserva señal de referencia fija; su adaptación es por repetición de errores. Rangos anteriores conservados salvo Maestro, que ahora exige las 27 competencias. No se altera la economía ni el diseño. Sin música, micrófono o backend. No se ha incorporado un laboratorio de dinámica libre continuo; los ejemplos y comparaciones están en Academia y Retos.
+Pruebas: `npm test`, `npm run build`, `CHROMIUM_PATH=/ruta/al/chromium python tests/dynamics_smoke.py`. WebKit y dispositivos físicos pendientes.
 
 ## Diseño aprobado — fase 02 (26/12/2026)
 

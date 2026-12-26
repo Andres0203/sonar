@@ -8,7 +8,7 @@
 | B04 | XP, rangos, monedas, evaluación diagnóstica, aprendizaje adaptativo y retención local; primera versión utilizable | Implementado en rama B04; validación física pendiente |
 | B05 | EQ de boost/cut, frecuencia, Q, filtros e igualación, laboratorio; verificar diferencias perceptuales | Implementación candidata; pendiente validación física/perceptual |
 | B06 | Feedback Hunter sintetizado con corrección de frecuencia/ganancia/Q; no bucle acústico; MVP profesional | Implementación candidata; pendiente validación física/perceptual |
-| B07 | Dinámica: attack, release, threshold, ratio, GR, limitación, expansión, compensación de sonoridad | Pendiente |
+| B07 | Dinámica: attack, release, threshold, ratio, GR, limitación, expansión, compensación de sonoridad | Implementación candidata; validación física/perceptual pendiente |
 | B08 | Reverb y delay: tipo, decay, pre-delay, mezcla, damping, profundidad | Pendiente |
 | B09 | Estéreo, fase, polaridad y saturación con pruebas DSP | Pendiente |
 | B10 | Simulador FOH: escenarios originales y evaluación de corrección | Pendiente |
@@ -30,4 +30,6 @@ Regresión B04: cuatro smoke Chromium PASS (laboratorio, academia, identidad, ga
 
 B05 (0.5.0): 28/28 pruebas unitarias, TypeScript/Vite correctos. DSP 44,1/48 kHz, cinco filtros, estabilidad, RMS, pico/fundidos y reconstrucción determinista. Cinco smoke Chromium PASS incluyendo seis modalidades, gate A/B, ajuste y diagnóstico sin pistas y recuperación offline; CI remoto PASS: [B05](https://github.com/Andres0203/sonar/actions/runs/51986726576). Sin validación perceptual/física, sin merge ni despliegue.
 
-B06 (0.6.0): 34 pruebas unitarias superadas y build correcto. DSP 44,1/48 kHz con resonancias finitas y nivel acotado, evaluación por transferencia, cuatro modalidades de escucha/corrección, seis smoke Chromium PASS. CI remoto por verificar tras subir. Validación física/perceptual pendiente; sin merge ni despliegue.
+B06 (0.6.0): 34 pruebas unitarias superadas y build correcto. DSP 44,1/48 kHz con resonancias finitas y nivel acotado, evaluación por transferencia, cuatro modalidades de escucha/corrección, seis smoke Chromium PASS. CI remoto PASS: [B06](https://github.com/Andres0203/sonar/actions/runs/51987473442). Validación física/perceptual pendiente; sin merge ni despliegue.
+
+B07 (0.7.0): 44/44 pruebas unitarias, build TypeScript/Vite correcto; DSP 44,1/48 kHz (transferencia, tiempos, pico, GR, makeup calibrado, RMS y referencia A invariante). Siete smoke Chromium PASS, ocho nuevas modalidades y recuperación offline; CI remoto por verificar tras subir. Pendiente validación perceptual/física, sin merge ni despliegue.
