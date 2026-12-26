@@ -1,0 +1,42 @@
+# Sonar — B11: protocolo de aceptación física
+
+Protocolo de aceptación física para 1.0.0. El PO autorizó publicación en GitHub Pages. No se recibió registro individual de F01–F15; conservar los resultados como pendientes hasta su documentación. No es un certificado de aptitud auditiva.
+
+## Antes de escuchar
+
+- Usar un volumen inicial bajo y ajustarlo gradualmente a un nivel cómodo. Los límites de muestras digitales no garantizan SPL seguro; no calibrar con el oído ni con exposiciones fuertes. Detener inmediatamente si aparece molestia.
+- No medir o provocar acoples reales: Feedback Hunter produce señales sintéticas; Sonar no usa el micrófono.
+- Se recomiendan audífonos estéreo a volumen bajo y cómodo para el entrenamiento; son preferibles para identificar cambios sutiles en condiciones controladas. Para panorama, ancho y polaridad usar audífonos estéreo o dos altavoces separados en posición razonable. El usuario puede probar con el altavoz incorporado para las modalidades no espaciales. Una salida mono y limitaciones de reproducción de graves/agudos invalidan la evaluación de esas competencias, no al usuario.
+- Para cada equipo anotar modelo, sistema operativo, navegador/versión, forma de salida, orientación, resultado y observaciones. Prueba física requerida en iPhone, iPad y Mac, tanto Safari como PWA instalada donde proceda.
+
+## Matriz de comprobación
+
+| ID | Prueba | Criterio de aceptación |
+|---|---|---|
+| F01 | Abrir vía HTTPS, instalar desde Safari, volver a abrir | Icono correcto, inicio, nombre y apariencia persistentes; sin error ni zoom inesperado en controles |
+| F02 | Laboratorio: abrir, reproducir, detener, alternar A/B, cambiar vista, bloquear dispositivo y regresar | Nunca se inicia audio sin confirmación/acción; una señal a la vez; detención al fondo; reanudación requiere interacción |
+| F03 | Frecuencias 125, 250, 500, 800, 1000, 2000, 4000, 8000 Hz | Referencias diferenciables si el sistema reproduce el rango; sin chasquidos o cortes inesperados |
+| F04 | EQ: Bell boost/cut, ganancia, Q, filtros, EQ Match | Cambios perceptibles en referencias; A/B coherentes; al modificar ajuste se exige escuchar B otra vez |
+| F05 | Feedback simple/múltiple y corrección | Resonancias distinguibles; atenuación audible sin acople real; sesión evaluable |
+| F06 | Dinámica: attack, release, ratio, limitador, expansor, makeup | Referencias diferenciables; cambio de ajuste no acredita escucha previa |
+| F07 | Reverb/delay: tipo, decay, pre-delay, damping, wet/dry, tiempo, feedback | Cola completa; diferencias reconocibles; sin cortes ni saltos |
+| F08 | Estéreo: panorama, ancho, polaridad, peine, mono, distorsión | Estéreo funcional; pérdida de energía al sumar mono; sin compensación que oculte la cancelación |
+| F09 | Simulador FOH, seis familias | Se entiende el problema, se puede corregir; A conserva nivel, B refleja ajuste; diagnóstico neutral entre preguntas |
+| F10 | Academia, retos, recompensas y mascota | Avance real del 80%, práctica no altera maestría, monedas/XP siguen reglas; ambas mascotas visibles y nombres personalizables |
+| F11 | Completar una respuesta, cerrar, reabrir, modo avión | Recuperación de respuesta y sesión; audio y assets disponibles offline después de precache |
+| F12 | Exportar respaldo, importar copia inválida y válida (con datos de prueba) | Inválida rechazada; válida reemplaza solo tras confirmación; no perder historial sin copia |
+| F13 | VoiceOver y teclado, temas, orientación y zoom de página | Etiquetas comprensibles, foco visible, botones alcanzables, sin desplazamiento horizontal indebido; verificar lector real |
+| F14 | 15 minutos de entrenamiento alternado | No bloqueos perceptibles recurrentes, consumo/memoria razonables, recuperación después de interrupciones |
+| F15 | Historial amplio, abrir y guardar respuesta | Validación inicial puede tardar; interfaz sigue respondiendo; guardados sucesivos no recalculan resultados idénticos |
+
+## Captura de resultados
+
+Usar una fila por equipo/prueba y marcar PASS, FAIL, NO APLICA o PENDIENTE. No dar por aprobado un módulo espacial con salida mono ni un grave que no puede reproducir el altavoz.
+
+| Equipo / SO / salida | ID | Resultado | Observación |
+|---|---|---|---|
+| iPhone | F01–F15 | PENDIENTE | |
+| iPad | F01–F15 | PENDIENTE | |
+| Mac | F01–F15 | PENDIENTE | |
+
+La validación automatizada Linux/Chromium/WebKit no sustituye estos controles. Cualquier fallo de audio, recuperación, bloqueo, accesibilidad esencial o pérdida de datos impide declarar 1.0.0 final. Mantener la rama sin fusionar hasta revisar los resultados con el PO.

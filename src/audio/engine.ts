@@ -1,4 +1,9 @@
-import {PEAK_LIMIT,preparePair,type SourceSpec,type EQ,type Metrics} from './dsp';
+import {prepareFoh,type FohScene,type FohAdjustment} from "./foh";
+import {prepareStereo,stereoMetrics,type StereoScene,type StereoPair} from "./stereo";
+import {prepareSpace,type SpaceScene} from './space';
+import {prepareDynamics,type DynamicsScene} from './dynamics';
+import {prepareFeedback,type FeedbackScene} from './feedback';
+import {PEAK_LIMIT,preparePair,type SourceSpec,type EQ,type Metrics,type Pair,metrics} from './dsp';
 export const MAX_VOLUME=.5;
 export const INITIAL_VOLUME=.2;
 export type EngineStatus = 'idle' | 'preparing' | 'playing' | 'error';
@@ -51,7 +56,21 @@ export class SonarEngine {
     this.retire();
     this.report({status:'idle',sampleRate:this.context?.sampleRate});
   }
-  async play(spec:SourceSpec,eq:EQ|undefined,variant:'A'|'B'){
+  async play(spec:SourceSpec,eq:EQ|undefined,variant:'A'|'B',referenceEQ?:EQ){
+    return this.playPair(rate=>preparePair(rate,spec,eq,referenceEQ),variant);
+  }
+  async playFeedback(scene:FeedbackScene,correction:readonly EQ[]|undefined,variant:'A'|'B'){
+    return this.playPair(rate=>prepareFeedback(rate,scene,correction),variant);
+  }
+  async playDynamics(scene:DynamicsScene,makeup:number|undefined,variant:'A'|'B'){
+    return this.playPair(rate=>prepareDynamics(rate,scene,makeup),variant);
+  }
+  async playSpace(scene:SpaceScene,variant:'A'|'B'){
+    return this.playPair(rate=>prepareSpace(rate,scene),variant);
+  }
+  async playStereo(scene:StereoScene,variant:"A"|"B"){return this.playPair(rate=>prepareStereo(rate,scene),variant);}
+  async playFoh(scene:FohScene,adjust:FohAdjustment,variant:"A"|"B",mono=false){return this.playPair(rate=>prepareFoh(rate,scene,adjust,mono),variant);}
+  private async playPair(prepare:(rate:number)=>Pair|StereoPair,variant:'A'|'B'){
     const id=++this.generation;
     this.retire();
     if(this.volume===0){this.report({status:'idle',message:'Sube el control de nivel desde cero.'});return;}
@@ -61,12 +80,13 @@ export class SonarEngine {
       if(ctx.state!=='running')await ctx.resume();
       if(id!==this.generation)return;
       if(ctx.state!=='running')throw new Error('El dispositivo no ha habilitado audio.');
-      const pair=preparePair(ctx.sampleRate,spec,eq);
+      const pair=prepare(ctx.sampleRate);
       const data=variant==='A'?pair.a:pair.b;
-      const result=variant==='A'?pair.aMetrics:pair.bMetrics;
+      const result=Array.isArray(data)?stereoMetrics(data):metrics(data);
       if(result.peak>PEAK_LIMIT+1e-7)throw new Error('Nivel digital fuera del límite.');
-      const buffer=ctx.createBuffer(1,data.length,ctx.sampleRate);
-      buffer.copyToChannel(data,0);
+      const channels=Array.isArray(data)?data:[data];
+      const buffer=ctx.createBuffer(channels.length,channels[0].length,ctx.sampleRate);
+      channels.forEach((channel,index)=>buffer.copyToChannel(channel,index));
       const source=ctx.createBufferSource(),gate=ctx.createGain();
       source.buffer=buffer;gate.gain.value=1;source.connect(gate);gate.connect(this.master!);
       const start=ctx.currentTime+.035;

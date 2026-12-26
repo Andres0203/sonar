@@ -5,7 +5,8 @@ export const DEFAULT_SEED = 0x51a7;
 export const FREQUENCIES = [63, 125, 250, 500, 630, 800, 1000, 1250, 2000, 4000, 8000] as const;
 export type Signal = 'tone' | 'white' | 'pink';
 export type SourceSpec = { kind: Signal; frequency: number; seconds?: number; seed?: number };
-export type EQ = { frequency: number; gainDb: number; q: number };
+export type FilterKind = 'bell'|'highpass'|'lowpass'|'lowshelf'|'highshelf';
+export type EQ = { frequency: number; gainDb: number; q: number; kind?:FilterKind };
 export type Metrics = { rms: number; peak: number };
 export type Pair = { a: Float32Array<ArrayBuffer>; b: Float32Array<ArrayBuffer>; aMetrics: Metrics; bMetrics: Metrics };
 function between(value:number,min:number,max:number,label:string) {
@@ -63,8 +64,31 @@ export function peaking(rate:number, eq:EQ) {
   const alpha=Math.sin(w)/(2*eq.q), c=-2*Math.cos(w), a0=1+alpha/A;
   return {b0:(1+alpha*A)/a0,b1:c/a0,b2:(1-alpha*A)/a0,a1:c/a0,a2:(1-alpha/A)/a0};
 }
+/** RBJ biquads; shelves use fixed slope S=1, pass filters use Q as damping. */
+export function coefficients(rate:number,eq:EQ){
+  const bell=peaking(rate,eq); // shared input bounds
+  const kind=eq.kind??'bell';
+  if(kind==='bell')return bell;
+  const w=2*Math.PI*eq.frequency/rate,c=Math.cos(w),sn=Math.sin(w),alpha=sn/(2*eq.q);
+  let b0:number,b1:number,b2:number,a0:number,a1:number,a2:number;
+  if(kind==='highpass'||kind==='lowpass'){
+    if(eq.gainDb!==0)throw new RangeError('Ganancia de filtro de paso');
+    const high=kind==='highpass';b0=(1+(high?c:-c))/2;b1=(high?-2:2)*b0;b2=b0;
+    a0=1+alpha;a1=-2*c;a2=1-alpha;
+  }else if(kind==='lowshelf'||kind==='highshelf'){
+    const A=10**(eq.gainDb/40), t=Math.sqrt(2*A)*sn,plus=A+1,minus=A-1;
+    if(kind==='lowshelf'){
+      b0=A*(plus-minus*c+t);b1=2*A*(minus-plus*c);b2=A*(plus-minus*c-t);
+      a0=plus+minus*c+t;a1=-2*(minus+plus*c);a2=plus+minus*c-t;
+    }else{
+      b0=A*(plus+minus*c+t);b1=-2*A*(minus+plus*c);b2=A*(plus+minus*c-t);
+      a0=plus-minus*c+t;a1=2*(minus-plus*c);a2=plus-minus*c-t;
+    }
+  }else throw new RangeError('Tipo de filtro');
+  return {b0:b0/a0,b1:b1/a0,b2:b2/a0,a1:a1/a0,a2:a2/a0};
+}
 export function applyEQ(input:Float32Array,rate:number,eq:EQ):Float32Array<ArrayBuffer> {
-  const {b0,b1,b2,a1,a2}=peaking(rate,eq);
+  const {b0,b1,b2,a1,a2}=coefficients(rate,eq);
   const out=new Float32Array(input.length);
   let z1=0,z2=0;
   for(let i=0;i<input.length;i++){
@@ -77,8 +101,8 @@ export function fade(data:Float32Array,rate:number){
   for(let i=0;i<n;i++){const g=.5-.5*Math.cos(Math.PI*i/(n-1));data[i]*=g;data[data.length-1-i]*=g;}
 }
 /** Match digital RMS first; reduce both by a common gain to preserve the match and headroom. */
-export function preparePair(rate:number,spec:SourceSpec,eq?:EQ):Pair {
-  const a=rawSignal(rate,spec), b=eq?applyEQ(a,rate,eq):a.slice();
+export function preparePair(rate:number,spec:SourceSpec,eq?:EQ,referenceEQ?:EQ):Pair {
+  const raw=rawSignal(rate,spec),a=referenceEQ?applyEQ(raw,rate,referenceEQ):raw,b=eq?applyEQ(raw,rate,eq):raw.slice();
   fade(a,rate);fade(b,rate);
   const ma=metrics(a),mb=metrics(b);
   if(ma.rms<=1e-12||mb.rms<=1e-12)throw new RangeError('Señal silenciosa');

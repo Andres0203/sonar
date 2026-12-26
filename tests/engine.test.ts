@@ -19,13 +19,15 @@ class Source{
 }
 class Context{
   static last:Context;
+  static suspendNext=false;static resumeGate:Promise<void>|undefined;
   state='running';currentTime=1;sampleRate=48000;destination={};sources:Source[]=[];gains:Gain[]=[];
-  constructor(){Context.last=this}
+  constructor(){Context.last=this;if(Context.suspendNext){this.state='suspended';Context.suspendNext=false}}
   createGain(){const node=new Gain();this.gains.push(node);return node}
-  createBuffer(_channels:number,length:number,_rate:number){return {copyToChannel(data:Float32Array){assert.equal(data.length,length)}}}
+  buffers:{channels:number;copied:number[]}[]=[];
+  createBuffer(channels:number,length:number,_rate:number){const b={channels,copied:[] as number[]};this.buffers.push(b);return {copyToChannel(data:Float32Array,index:number){assert.equal(data.length,length);assert.ok(index<channels);b.copied.push(index)}}}
   createBufferSource(){const s=new Source();this.sources.push(s);return s}
   addEventListener(_event:string,_callback:()=>void){}
-  async resume(){this.state='running'}
+  async resume(){if(Context.resumeGate)await Context.resumeGate;this.state='running'}
   async close(){this.state='closed'}
 }
 Object.defineProperty(globalThis,'AudioContext',{value:Context,configurable:true});
@@ -70,4 +72,16 @@ test('digital output control is clamped, zero stops, invalid playback does not s
   assert.equal(reports.at(-1)?.status,'error');
   assert.equal(ctx.sources.length,before);
   await engine.dispose();
+});
+
+test('B09 engine sends discrete left/right buffers and keeps legacy mono',async()=>{
+ const engine=new SonarEngine(()=>{});await engine.playStereo({seed:3,difficulty:0,mode:'pan',value:'left'},'B');
+ const ctx=Context.last;assert.deepEqual(ctx.buffers[0],{channels:2,copied:[0,1]});
+ await engine.play(spec,undefined,'A');assert.deepEqual(ctx.buffers[1],{channels:1,copied:[0]});await engine.dispose();
+});
+
+test('B11 stop during asynchronous resume cannot start a stale source',async()=>{
+ const reports:EngineReport[]=[];const engine=new SonarEngine(r=>reports.push(r));let release!:()=>void;Context.suspendNext=true;Context.resumeGate=new Promise<void>(r=>release=r);
+ const playing=engine.play(spec,undefined,'A');engine.stop();release();await playing;Context.resumeGate=undefined;
+ assert.equal(Context.last.sources.length,0);assert.equal(reports.at(-1)?.status,'idle');await engine.dispose();
 });
