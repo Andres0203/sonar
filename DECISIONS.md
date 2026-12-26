@@ -10,3 +10,6 @@
 | D006 | Git local y checkpoint histórico; el PO autorizó repositorio público, no despliegue de la aplicación | Contingencia |
 | D007 | Academia B02: progresión con umbral del 80 %, preguntas balanceadas, tonos puros y almacenamiento transaccional con respaldo validado | Implementación dentro de alcance; validar en dispositivo |
 | D008 | B02 se prepara en rama separada mientras quedan pendiente validación física; no se integra automáticamente | Contingencia temporal |
+| D009 | B04: XP por acierto (10), cadena de cinco (25), sesión perfecta (50), primera sesión diaria (30) y primer dominio (150); nivel cada 250 XP; rangos provisionales por dominio, no por acumulación de XP. Monedas cosméticas, sin compras reales ni penalización por inactividad | Ajustable, dentro del alcance aprobado |
+| D010 | B04: recomendación local por precisión reciente y tiempo desde última sesión; práctica conserva cobertura y dedica parte de preguntas a errores. Diagnóstico por competencia sin pistas durante la sesión; no otorga dominio a competencias omitidas. Práctica no reemplaza una evaluación | Implementado, validar utilidad pedagógica con usuarios |
+| D011 | B04 conserva formato v1 de progreso y admite backups anteriores; los resultados antiguos no permiten reconstruir el detalle de errores ni cadenas de respuestas | Compatibilidad deliberada |

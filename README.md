@@ -15,11 +15,21 @@ Abre la URL local que muestra Vite. El service worker se registra solamente en p
 
 B01 incluye un laboratorio de comprobación técnica con tono y ruido rosa/blanco, EQ paramétrica de una banda, A/B compensado por RMS, fundidos y control digital. B03 integra la dirección Playful Audio y un border collie original sin audífonos. El logo de onda sigue provisional.
 
-B03 añade Inicio con acceso al entrenamiento y progreso real, navegación Inicio/Academia/Laboratorio/Perfil, mascota original generada para Sonar en WebP transparente, animación ligera respetando movimiento reducido, nombre personalizable y preferencias de tema (sistema/claro/oscuro) guardadas localmente. Tipografías Plus Jakarta Sans, Inter y JetBrains Mono empaquetadas para funcionar sin red. La mascota aún tiene una sola pose; expresiones, evolución y Retos se integrarán junto a funciones reales en bloques posteriores.
+B03 añade Inicio con acceso al entrenamiento y progreso real, navegación Inicio/Academia/Laboratorio/Perfil, mascota original generada para Sonar en WebP transparente, animación ligera respetando movimiento reducido, nombre personalizable y preferencias de tema (sistema/claro/oscuro) guardadas localmente. Tipografías Plus Jakarta Sans, Inter y JetBrains Mono empaquetadas para funcionar sin red. La mascota aún tiene una sola pose; expresiones y evolución visual se mantienen pendientes. B04 añade Retos funcionales a la navegación.
 
 B02 agrega Academia: nueve lecciones de rangos y frecuencias exactas, referencias, preguntas aleatorizadas, corrección después de intentar, umbral de dominio del 80 % y desbloqueo progresivo. El 80 % se redondea hacia arriba a aciertos completos. El progreso se guarda al responder y avanzar mediante transacciones IndexedDB; se recupera tras cerrar o recargar, incluidas las respuestas ya corregidas. La ruta permite exportar/importar JSON validado: una restauración reemplaza el estado solo con confirmación explícita. El almacén rechaza escrituras obsoletas de otra ventana. No hay servidor ni cuentas.
 
-Los rangos se entrenan con tonos dentro de la banda, evitando los extremos de 20 Hz y 20 kHz y límites ambiguos (35–10.000 Hz); la tabla pedagógica conserva límites nominales. Los niveles exactos cubren anclas, octavas y tercios seleccionados 63–8.000 Hz. No es una prueba audiométrica y el resultado depende del equipo, entorno y audición. Esta primera academia utiliza solo tonos puros; ejercicios sobre material musical, ruido filtrado y diagnóstico se incorporan en bloques posteriores.
+Los rangos se entrenan con tonos dentro de la banda, evitando los extremos de 20 Hz y 20 kHz y límites ambiguos (35–10.000 Hz); la tabla pedagógica conserva límites nominales. Los niveles exactos cubren anclas, octavas y tercios seleccionados 63–8.000 Hz. No es una prueba audiométrica y el resultado depende del equipo, entorno y audición. Esta primera academia utiliza solo tonos puros; ejercicios con material original de mayor complejidad y ruido filtrado se incorporan en bloques posteriores. B04 añade diagnóstico de las nueve competencias de frecuencia.
+
+## B04 — Retos y entrenamiento adaptativo
+
+- XP, nivel cada 250 XP, racha de días de entrenamiento, monedas y rangos por habilidades dominadas. No hay vidas, penalizaciones ni compras reales. Los rangos actuales son provisionales sobre las nueve lecciones implementadas, no una certificación profesional.
+- Práctica recomendada según resultados recientes y tiempo desde el último entrenamiento. Cada opción aparece al menos una vez; el resto refuerza los errores observados. Perfil de confusiones a partir del historial detallado reciente.
+- Evaluación diagnóstica opcional por competencia, sin explicaciones ni indicaciones de acierto antes del resultado final. Dominar una habilidad por diagnóstico no marca las anteriores como dominadas; la práctica no desbloquea habilidades.
+- Tres fondos cosméticos canjeables con monedas, persistentes offline. La mascota conserva su pose original y animación de respuesta.
+- Los resultados históricos anteriores a B04 conservan su puntuación; no se inventan datos de errores específicos. Datos locales, sin cuentas, servidor ni IA externa.
+
+Pruebas: `npm test`, `npm run build` y `CHROMIUM_PATH=/ruta/al/chromium python tests/game_smoke.py` con preview activo.
 
 ## Diseño aprobado — fase 02 (26/12/2026)
 

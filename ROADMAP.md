@@ -5,7 +5,7 @@
 | B01 | Laboratorio técnico: síntesis determinista, EQ de prueba, A/B, niveles controlados, pruebas 44,1/48 kHz, compilación, prueba Web Audio/offline real | Implementación y Chromium smoke correctos; WebKit/dispositivos pendientes |
 | B02 | Academia de rangos y frecuencias: aprender, escuchar, comparar, responder, feedback de respuesta y progreso local recuperable | Implementado en rama separada; unitarios y Chromium correctos, pendiente validación física |
 | B03 | Identidad Playful Audio, mascota border collie sin audífonos, navegación y flujo responsive accesible | Primera integración funcional; expresiones, diseño final y validación física pendientes |
-| B04 | XP, rangos, monedas, evaluación diagnóstica, aprendizaje adaptativo y retención local; primera versión utilizable | Pendiente |
+| B04 | XP, rangos, monedas, evaluación diagnóstica, aprendizaje adaptativo y retención local; primera versión utilizable | Implementado en rama B04; validación física pendiente |
 | B05 | EQ de boost/cut, frecuencia, Q, filtros e igualación, laboratorio; verificar diferencias perceptuales | Pendiente |
 | B06 | Feedback Hunter sintetizado con corrección de frecuencia/ganancia/Q; no bucle acústico; MVP profesional | Pendiente |
 | B07 | Dinámica: attack, release, threshold, ratio, GR, limitación, expansión, compensación de sonoridad | Pendiente |
@@ -23,3 +23,7 @@ B03: 16 pruebas unitarias totales, build correcto; smoke identidad Chromium corr
 Regresión del laboratorio B01 y Academia B02: ambos smoke en Chromium pasaron sobre B03.
 
 CI feature/b03-playful-audio: PASS (https://github.com/Andres0203/sonar/actions/runs/51954213264), revisión 6a85a7d. No sustituye la validación física/WebKit.
+
+B04: 21 pruebas unitarias totales y build correcto; práctica adaptativa, diagnóstico por competencia, recompensas cosméticas y recuperación local. La escala de rangos es provisional para las nueve lecciones actuales; no certifica capacidades profesionales.
+
+Regresión B04: cuatro smoke Chromium PASS (laboratorio, academia, identidad, gamificación); recuperación offline de sesión y cosmética verificada. CI remoto por verificar después de subir.

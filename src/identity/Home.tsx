@@ -4,19 +4,22 @@ import {createStore,passed,unlocked,type Progress} from '../academy/progress';
 import {LESSONS,byId} from '../academy/curriculum';
 import {type Identity,type Theme} from './settings';
 const store=createStore();
-export type View='home'|'academy'|'lab'|'profile';
+import {stats} from '../game/rewards';
+export type View='home'|'academy'|'lab'|'challenges'|'profile';
 export function Mascot({name,celebrating=false}:{name:string;celebrating?:boolean}){
   return <div className={'mascot '+(celebrating?'celebrate':'')}><img src={mascotUrl} alt={'Border collie, '+name} width="256" height="256"/></div>;
 }
 export function Home({identity,active,navigate}:{identity:Identity;active:boolean;navigate:(v:View)=>void}){
  const [progress,setProgress]=useState<Progress|null>(null),[error,setError]=useState(false);
  useEffect(()=>{if(!active)return;let alive=true;setError(false);store.load().then(p=>{if(alive)setProgress(p)}).catch(()=>{if(alive)setError(true)});return()=>{alive=false};},[active]);
+ const game=progress?stats(progress):null;
  const mastered=progress?LESSONS.filter(l=>passed(progress,l.id)).length:0;
  const next=progress?.session?byId(progress.session.lessonId):progress?LESSONS.find(l=>unlocked(progress,l.id)&&!passed(progress,l.id)):undefined;
  return <div className="home-page">
-  <section className="welcome-card">
+  <section className={'welcome-card '+(progress?.rewards?.equipped?'studio-'+progress.rewards.equipped:'')}>
     <div className="welcome-text"><div className="mascot-name">{identity.name}</div><h1>Escucha.<br/>Entrena.<br/>Domina.</h1><p>Una frecuencia a la vez.</p></div><Mascot name={identity.name} celebrating={mastered>0}/>
   </section>
+  {game&&<section className="panel game-stats"><div className="game-numbers"><div><small>Experiencia</small><strong>{game.xp} XP</strong><small>Nivel {game.level}</small></div><div><small>Racha</small><strong>{game.streak} días</strong><small>{game.today?'Hoy completado':'Entrena a tu ritmo'}</small></div><div><small>Monedas</small><strong>{game.coins}</strong><small>{game.rank}</small></div></div><div className="progress-track" aria-label="Experiencia hasta siguiente nivel"><div style={{width:game.levelXP/250*100+'%'}}/></div><button className="plain-button" onClick={()=>navigate('challenges')}>Ver retos y recompensas →</button></section>}
   <section className="home-progress panel"><div className="section-line"><h2>Tu entrenamiento</h2><span>{progress?mastered+'/'+LESSONS.length:'—'}</span></div><div className="progress-track" aria-label="Lecciones dominadas"><div style={{width:mastered/LESSONS.length*100+'%'}}/></div>
    <div className="next-lesson"><div><small>{progress?.session?'Sesión guardada':'Tu próxima lección'}</small><strong>{next?.title??(progress?'Repasa lo aprendido':'Cargando…')}</strong></div><button className="primary home-continue" onClick={()=>navigate('academy')}>{progress?.session?'Continuar':'Entrenar'} →</button></div>
    {error&&<p role="alert">No se pudo consultar el progreso. Abre Academia para reintentar.</p>}

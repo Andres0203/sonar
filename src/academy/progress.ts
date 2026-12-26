@@ -1,16 +1,19 @@
 import {LESSONS,byId,questionsFor,required,type Question} from './curriculum';
+import {adaptiveQuestions,localDay,validDay,validateRewards,type Rewards} from '../game/rewards';
+export type Mode='lesson'|'practice'|'diagnostic';
 export type Answer={optionId:string;correct:boolean};
-export type Session={lessonId:string;questions:Question[];answers:Answer[];index:number;phase:'learn'|'quiz'|'feedback'};
-export type Result={lessonId:string;score:number;total:number;finishedAt:string};
-export type Progress={version:1;results:Result[];session:Session|null};
+export type Session={mode?:Mode;lessonId:string;questions:Question[];answers:Answer[];index:number;phase:'learn'|'quiz'|'feedback'};
+export type Result={lessonId:string;score:number;total:number;finishedAt:string;day?:string;mode?:Mode;questions?:Question[];answers?:Answer[]};
+export type Progress={version:1;results:Result[];session:Session|null;rewards?:Rewards};
 export const initialProgress=():Progress=>({version:1,results:[],session:null});
-export const best=(progress:Progress,id:string)=>Math.max(0,...progress.results.filter(r=>r.lessonId===id).map(r=>r.score));
+export const best=(progress:Progress,id:string)=>Math.max(0,...progress.results.filter(r=>r.lessonId===id&&r.mode!=='practice').map(r=>r.score));
 export const passed=(progress:Progress,id:string)=>{const l=byId(id);return !!l&&best(progress,id)>=required(l);};
-export function unlocked(progress:Progress,id:string){const index=LESSONS.findIndex(l=>l.id===id);return index===0||index>0&&passed(progress,LESSONS[index-1].id);}
-export function begin(progress:Progress,id:string):Progress{
+export function unlocked(progress:Progress,id:string){const index=LESSONS.findIndex(l=>l.id===id);return index===0||index>0&&(passed(progress,id)||passed(progress,LESSONS[index-1].id));}
+export function begin(progress:Progress,id:string,mode:Mode='lesson'):Progress{
   const lesson=byId(id);
-  if(!lesson||!unlocked(progress,id))throw new Error('Lección bloqueada.');
-  return {...progress,session:{lessonId:id,questions:questionsFor(lesson),answers:[],index:0,phase:'learn'}};
+  if(progress.session)throw new Error('Termina o abandona la sesión actual.');
+  if(!lesson||(mode!=='diagnostic'&&!unlocked(progress,id)))throw new Error('Lección bloqueada.');
+  return {...progress,session:{mode,lessonId:id,questions:mode==='practice'?adaptiveQuestions(progress,lesson):questionsFor(lesson),answers:[],index:0,phase:mode==='diagnostic'?'quiz':'learn'}};
 }
 export function quiz(progress:Progress):Progress{
   if(progress.session?.phase!=='learn')throw new Error('Sesión inválida.');
@@ -24,26 +27,32 @@ export function submit(progress:Progress,optionId:string):Progress{
 export function next(progress:Progress,finishedAt=new Date().toISOString()):Progress{
   const s=progress.session;
   if(!s||s.phase!=='feedback'||s.answers.length!==s.index+1)throw new Error('Sesión inválida.');
-  if(s.index+1===s.questions.length)return {...progress,session:null,results:[...progress.results,{lessonId:s.lessonId,score:s.answers.filter(a=>a.correct).length,total:s.questions.length,finishedAt}]};
+  if(s.index+1===s.questions.length)return {...progress,session:null,results:[...progress.results,{lessonId:s.lessonId,score:s.answers.filter(a=>a.correct).length,total:s.questions.length,finishedAt,day:localDay(new Date(finishedAt)),mode:s.mode??'lesson',questions:s.questions,answers:s.answers}]};
   return {...progress,session:{...s,index:s.index+1,phase:'quiz'}};
 }
 export function validate(value:unknown):Progress{
   if(!value||typeof value!=='object')throw new Error('Progreso no válido.');
   const p=value as Progress;
   if(p.version!==1||!Array.isArray(p.results))throw new Error('Versión de progreso incompatible.');
+  const legalMode=(mode:unknown)=>mode===undefined||['lesson','practice','diagnostic'].includes(String(mode));
   for(const r of p.results){
     const l=byId(r.lessonId);
     if(!l||r.total!==l.questions||!Number.isInteger(r.score)||r.score<0||r.score>r.total||typeof r.finishedAt!=='string'||!Number.isFinite(Date.parse(r.finishedAt)))throw new Error('Resultado no válido.');
+    if(!legalMode(r.mode)||(r.day!==undefined&&!validDay(r.day)))throw new Error('Fecha o modo no válido.');
+    if((r.questions!==undefined)!==(r.answers!==undefined))throw new Error('Detalle incompleto.');
+    if(r.questions!==undefined){if(!Array.isArray(r.questions)||!Array.isArray(r.answers)||r.questions.length!==r.total||r.answers.length!==r.total)throw new Error('Detalle no válido.');
+      for(let i=0;i<r.total;i++){const q=r.questions[i],a=r.answers[i],o=l.options.find(o=>o.id===q.correctId);if(!o||!Number.isFinite(q.frequency)||q.frequency<o.from||q.frequency>o.to||!l.options.some(o=>o.id===a.optionId)||a.correct!==(a.optionId===q.correctId))throw new Error('Detalle no válido.');}if(r.answers.filter(a=>a.correct).length!==r.score)throw new Error('Puntuación inconsistente.');}
   }
   if(p.session!==null){
     const s=p.session,l=s&&byId(s.lessonId);
-    if(!l||!['learn','quiz','feedback'].includes(s.phase)||!Number.isInteger(s.index)||s.index<0||s.index>=l.questions||!Array.isArray(s.questions)||s.questions.length!==l.questions||!Array.isArray(s.answers)||s.answers.length!==s.index+(s.phase==='feedback'?1:0)||s.phase==='learn'&&s.index!==0)throw new Error('Sesión no válida.');
+    if(!l||!legalMode(s.mode)||!['learn','quiz','feedback'].includes(s.phase)||!Number.isInteger(s.index)||s.index<0||s.index>=l.questions||!Array.isArray(s.questions)||s.questions.length!==l.questions||!Array.isArray(s.answers)||s.answers.length!==s.index+(s.phase==='feedback'?1:0)||s.phase==='learn'&&s.index!==0)throw new Error('Sesión no válida.');
     for(const q of s.questions){
       const o=l.options.find(o=>o.id===q.correctId);
       if(!o||!Number.isFinite(q.frequency)||q.frequency<o.from||q.frequency>o.to)throw new Error('Pregunta no válida.');
     }
     for(let i=0;i<s.answers.length;i++){const a=s.answers[i];if(!l.options.some(o=>o.id===a.optionId)||a.correct!==(a.optionId===s.questions[i].correctId))throw new Error('Respuesta no válida.');}
   }
+  validateRewards(p);
   return p;
 }
 export type ProgressStore={load:()=>Promise<Progress>;save:(p:Progress,expected:Progress)=>Promise<void>};
