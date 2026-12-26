@@ -1,3 +1,4 @@
+import {prepareStereo,stereoMetrics,type StereoScene,type StereoPair} from "./stereo";
 import {prepareSpace,type SpaceScene} from './space';
 import {prepareDynamics,type DynamicsScene} from './dynamics';
 import {prepareFeedback,type FeedbackScene} from './feedback';
@@ -66,7 +67,8 @@ export class SonarEngine {
   async playSpace(scene:SpaceScene,variant:'A'|'B'){
     return this.playPair(rate=>prepareSpace(rate,scene),variant);
   }
-  private async playPair(prepare:(rate:number)=>Pair,variant:'A'|'B'){
+  async playStereo(scene:StereoScene,variant:"A"|"B"){return this.playPair(rate=>prepareStereo(rate,scene),variant);}
+  private async playPair(prepare:(rate:number)=>Pair|StereoPair,variant:'A'|'B'){
     const id=++this.generation;
     this.retire();
     if(this.volume===0){this.report({status:'idle',message:'Sube el control de nivel desde cero.'});return;}
@@ -78,10 +80,11 @@ export class SonarEngine {
       if(ctx.state!=='running')throw new Error('El dispositivo no ha habilitado audio.');
       const pair=prepare(ctx.sampleRate);
       const data=variant==='A'?pair.a:pair.b;
-      const result=metrics(data);
+      const result=Array.isArray(data)?stereoMetrics(data):metrics(data);
       if(result.peak>PEAK_LIMIT+1e-7)throw new Error('Nivel digital fuera del límite.');
-      const buffer=ctx.createBuffer(1,data.length,ctx.sampleRate);
-      buffer.copyToChannel(data,0);
+      const channels=Array.isArray(data)?data:[data];
+      const buffer=ctx.createBuffer(channels.length,channels[0].length,ctx.sampleRate);
+      channels.forEach((channel,index)=>buffer.copyToChannel(channel,index));
       const source=ctx.createBufferSource(),gate=ctx.createGain();
       source.buffer=buffer;gate.gain.value=1;source.connect(gate);gate.connect(this.master!);
       const start=ctx.currentTime+.035;

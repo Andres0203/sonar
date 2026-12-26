@@ -1,9 +1,10 @@
+import {STEREO_LESSONS,stereoQuestion,type StereoContext} from "./stereo";
 import {SPACE_LESSONS,spaceQuestion,type SpaceContext} from './space';
 import {DYNAMICS_LESSONS,dynamicsQuestion,type DynamicsContext} from './dynamics';
 import {FEEDBACK_LESSONS,feedbackQuestion,type FeedbackContext} from './feedback';
 import {EQ_LESSONS,eqQuestion,type EQContext} from './eq';
 export type Option = {id:string;label:string;from:number;to:number;reference:number};
-export type Lesson = {id:string;world:'ranges'|'frequencies'|'equalization'|'feedback'|'dynamics'|'space';title:string;description:string;options:Option[];questions:number;kind:'range'|'exact'|'eq'|'feedback'|'dynamics'|'space'};
+export type Lesson = {id:string;world:'ranges'|'frequencies'|'equalization'|'feedback'|'dynamics'|'space'|'stereo';title:string;description:string;options:Option[];questions:number;kind:'range'|'exact'|'eq'|'feedback'|'dynamics'|'space'|'stereo'};
 const band=(id:string,label:string,from:number,to:number,reference:number):Option=>({id,label,from,to,reference});
 export const REGIONS=[
   band('sub','Subgraves',20,60,50),
@@ -29,8 +30,9 @@ export const LESSONS:Lesson[]=[
   ...FEEDBACK_LESSONS,
   ...DYNAMICS_LESSONS,
   ...SPACE_LESSONS,
+  ...STEREO_LESSONS,
 ];
-export type Question={frequency:number;correctId:string;eq?:EQContext;feedback?:FeedbackContext;dynamics?:DynamicsContext;space?:SpaceContext};
+export type Question={frequency:number;correctId:string;eq?:EQContext;feedback?:FeedbackContext;dynamics?:DynamicsContext;space?:SpaceContext;stereo?:StereoContext};
 export function questionsFor(lesson:Lesson,random:()=>number=Math.random,difficulty:0|1|2=0):Question[]{
   // Every label appears at least once; shuffle each cycle so the correct answer is not predictable.
   const result:Question[]=[];
@@ -43,7 +45,7 @@ export function questionsFor(lesson:Lesson,random:()=>number=Math.random,difficu
       // Avoid boundary ambiguity and the extreme ends of hearing/equipment response in early training.
       const low=Math.max(option.from,35),high=Math.min(option.to,10000);
       const f=lesson.kind==='exact'?option.reference:Math.round(Math.exp(Math.log(low)+(Math.log(high)-Math.log(low))*(.18+.64*random())));
-      result.push(lesson.kind==='space'?spaceQuestion(option.id,random,difficulty):lesson.kind==='dynamics'?dynamicsQuestion(option.id,random,difficulty):lesson.kind==='feedback'?feedbackQuestion(option.id,random,difficulty):lesson.kind==='eq'?eqQuestion(option.id,random,difficulty):{frequency:f,correctId:option.id});
+      result.push(lesson.kind==='stereo'?stereoQuestion(option.id,random,difficulty):lesson.kind==='space'?spaceQuestion(option.id,random,difficulty):lesson.kind==='dynamics'?dynamicsQuestion(option.id,random,difficulty):lesson.kind==='feedback'?feedbackQuestion(option.id,random,difficulty):lesson.kind==='eq'?eqQuestion(option.id,random,difficulty):{frequency:f,correctId:option.id});
       if(result.length===lesson.questions)break;
     }
   }

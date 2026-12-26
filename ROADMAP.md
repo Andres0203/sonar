@@ -10,7 +10,7 @@
 | B06 | Feedback Hunter sintetizado con corrección de frecuencia/ganancia/Q; no bucle acústico; MVP profesional | Implementación candidata; pendiente validación física/perceptual |
 | B07 | Dinámica: attack, release, threshold, ratio, GR, limitación, expansión, compensación de sonoridad | Implementación candidata; validación física/perceptual pendiente |
 | B08 | Reverb y delay: tipo, decay, pre-delay, mezcla, damping, profundidad | Implementación candidata; validación física/perceptual pendiente |
-| B09 | Estéreo, fase, polaridad y saturación con pruebas DSP | Pendiente |
+| B09 | Estéreo, fase, polaridad y saturación con pruebas DSP | Implementación candidata; validación física/perceptual pendiente |
 | B10 | Simulador FOH: escenarios originales y evaluación de corrección | Pendiente |
 | B11 | Validación integral, accesibilidad, rendimiento, offline, recuperación y pruebas físicas | Pendiente |
 
@@ -34,4 +34,6 @@ B06 (0.6.0): 34 pruebas unitarias superadas y build correcto. DSP 44,1/48 kHz co
 
 B07 (0.7.0): 44/44 pruebas unitarias, build TypeScript/Vite correcto; DSP 44,1/48 kHz (transferencia, tiempos, pico, GR, makeup calibrado, RMS y referencia A invariante). Siete smoke Chromium PASS, ocho nuevas modalidades y recuperación offline; CI remoto PASS: [B07](https://github.com/Andres0203/sonar/actions/runs/51988461180). Pendiente validación perceptual/física, sin merge ni despliegue.
 
-B08 (0.8.0): 52/52 pruebas unitarias, build correcto; DSP 44,1/48 kHz (convolución, pre-delay, decay nominal, damping espectral, taps, RMS, pico y determinismo). Ocho bloques smoke Chromium PASS (B08 en tres grupos): nueve modos, escucha completa, diagnóstico, aprendizaje y offline. Pendiente CI remoto de la rama, validación física/perceptual y WebKit; sin merge ni despliegue.
+B08 (0.8.0): 52/52 pruebas unitarias, build correcto; DSP 44,1/48 kHz (convolución, pre-delay, decay nominal, damping espectral, taps, RMS, pico y determinismo). Ocho bloques smoke Chromium PASS (B08 en tres grupos): nueve modos, escucha completa, diagnóstico, aprendizaje y offline. CI remoto PASS: [B08](https://github.com/Andres0203/sonar/actions/runs/51989668137); pendiente validación física/perceptual y WebKit; sin merge ni despliegue.
+
+B09 (0.9.0): 61/61 pruebas unitarias y build correcto; DSP 44,1/48 kHz, pan, M/S, polaridad, comb, suma mono, saturación, RMS y pico. Nueve bloques smoke Chromium PASS (13 ejecuciones; B08 y B09 en tres grupos cada uno): siete modos, gate A/B, diagnóstico, aprendizaje y offline. Pendiente CI remoto, validación física/perceptual y WebKit; sin merge ni despliegue.

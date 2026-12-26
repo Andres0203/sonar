@@ -59,7 +59,7 @@ for(const rate of [44100,48000]){
  });
 }
 test('B07 all competencies persisted, diagnostic mastery and adaptive coverage',()=>{
- assert.equal(LESSONS.length,36);let p:Progress=initialProgress();
+ assert.equal(LESSONS.length,43);let p:Progress=initialProgress();
  for(const l of DYNAMICS_LESSONS){
   const qs=questionsFor(l);assert.equal(qs.length,l.questions);assert.equal(new Set(qs.map(q=>q.correctId)).size,l.options.length);
   p=begin(p,l.id,'diagnostic');assert.deepEqual(validate(JSON.parse(JSON.stringify(p))),p);

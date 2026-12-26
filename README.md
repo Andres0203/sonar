@@ -23,7 +23,7 @@ Los rangos se entrenan con tonos dentro de la banda, evitando los extremos de 20
 
 ## B04 — Retos y entrenamiento adaptativo
 
-- XP, nivel cada 250 XP, racha de días de entrenamiento, monedas y rangos por habilidades dominadas. No hay vidas, penalizaciones ni compras reales. Los rangos actuales son provisionales sobre las treinta y seis lecciones implementadas, no una certificación profesional.
+- XP, nivel cada 250 XP, racha de días de entrenamiento, monedas y rangos por habilidades dominadas. No hay vidas, penalizaciones ni compras reales. Los rangos actuales son provisionales sobre las 43 lecciones implementadas, no una certificación profesional.
 - Práctica recomendada según resultados recientes y tiempo desde el último entrenamiento. Cada opción aparece al menos una vez; el resto refuerza los errores observados. Perfil de confusiones a partir del historial detallado reciente.
 - Evaluación diagnóstica opcional por competencia, sin explicaciones ni indicaciones de acierto antes del resultado final. Dominar una habilidad por diagnóstico no marca las anteriores como dominadas; la práctica no desbloquea habilidades.
 - Tres fondos cosméticos canjeables con monedas, persistentes offline. La mascota conserva su pose original y animación de respuesta.
@@ -97,6 +97,23 @@ DSP: convolución lineal por FFT con respuesta al impulso mono artificial y dete
 Aprendizaje, diagnóstico sin pistas, práctica adaptativa por errores y variación del tipo/color de fuente; intensidad wet variable según modalidad. Feedback tras respuesta con parámetros nominales de cola/mezcla/retardo. Progreso v1 validado, offline, recompensas, mascota y diseño conservados. Maestro requiere ahora las 36 competencias; no se cambia economía ni otros rangos. No hay estéreo, IR real, modulación, delay sincronizado a BPM, ni editor libre de efectos en este bloque. WebKit y escucha física/perceptual todavía requieren validación.
 
 Pruebas: `npm test`, `npm run build`, `CHROMIUM_PATH=/ruta/al/chromium python tests/space_smoke.py` contra preview. Opcionalmente `SPACE_GROUP=0/1/2` divide la prueba en tres grupos independientes.
+
+## B09 — Estéreo, fase, polaridad y saturación (0.9.0)
+
+Siete competencias nuevas, 43 en total:
+- Panorama: izquierda, centro, derecha; ley de potencia constante, separación variable en práctica.
+- Ancho estéreo: estrecho, medio, amplio mediante Mid/Side y dos ruidos independientes.
+- Polaridad relativa: normal/invertida (inversión del signo de un canal, no retardo).
+- Filtro de peine: suma mono de señal directa y copia retardada 0/1/3 ms, en muestras enteras.
+- Compatibilidad mono: A estéreo, B suma (L+R)/2 en ambos canales. Pérdida mínima, parcial (~3 dB) o fuerte (~10 dB) respecto al RMS estéreo; se conserva la pérdida, sin makeup.
+- Tipo de distorsión: limpia, saturación tanh y recorte duro.
+- Intensidad de saturación: drive bajo/medio/alto con tanh.
+
+DSP: PCM de dos canales, duración 2 s, ruido rosa filtrado determinista y tono de prueba no musical modulado en amplitud. La distorsión usa síntesis y waveshaping a 4x y filtro FIR antes de decimar, que reduce aliasing (no garantiza eliminación). Resto de ejercicios iguala RMS conjunto de los canales (no cada canal), con fundidos y reducción común para pico de muestra <=0,2 FS por canal. Se conserva el motor de reproducción única y su límite de volumen; no son mediciones de SPL ni LUFS. B01–B08 conservan búfer mono.
+
+Aprendizaje, diagnóstico neutral, escucha A/B completa, adaptación por errores y variaciones de señal; panorama, ancho y tipo de distorsión ajustan también separación/drive con dificultad. Progreso v1 compatible, XP, monedas, diseño y mascota conservados. Maestro requiere 43 competencias. Los ejercicios espaciales necesitan salida estéreo funcional: dos altavoces separados o sistema estéreo adecuado; no se puede comprobar automáticamente el ruteo físico ni la percepción. No es un emulador de equipos, ni una medición de fase acústica, ni una herramienta de calibración. Pendiente escucha física y WebKit.
+
+Pruebas: `npm test`, `npm run build`, `CHROMIUM_PATH=/ruta/al/chromium python tests/stereo_smoke.py` con preview. `STEREO_GROUP=0/1/2` divide el smoke.
 
 ## Diseño aprobado — fase 02 (26/12/2026)
 

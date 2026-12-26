@@ -49,7 +49,7 @@ function finish(p:Progress,id:string,miss?:string){
  return validate(p);
 }
 test('B05 curriculum, deterministic reconstruction and legacy compatible trace',()=>{
- assert.equal(LESSONS.length,36);
+ assert.equal(LESSONS.length,43);
  for(const lesson of EQ_LESSONS){
   const qs=questionsFor(lesson);assert.equal(qs.length,lesson.questions);
   assert.equal(new Set(qs.map(q=>q.correctId)).size,lesson.options.length);
