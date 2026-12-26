@@ -14,6 +14,8 @@
 | B10 | Simulador FOH: escenarios originales y evaluación de corrección | Pendiente |
 | B11 | Validación integral, accesibilidad, rendimiento, offline, recuperación y pruebas físicas | Pendiente |
 
-Evidencia B01: `npm test` (12 pruebas pasaron), `npm run build` (TypeScript y Vite correctos); Chromium smoke PASS tras corregir fallo de recarga offline; cinco entradas de precaché verificadas en dist; WebKit y dispositivos físicos pendientes; CI configurado, no ejecutado en GitHub. No se considera B01 cerrado.
+Evidencia B01: `npm test` (12 pruebas pasaron), `npm run build` (TypeScript y Vite correctos); Chromium smoke PASS tras corregir fallo de recarga offline; cinco entradas de precaché verificadas en dist; WebKit y dispositivos físicos pendientes; CI ejecutado correctamente en GitHub. No se considera B01 cerrado.
 
 Evidencia B02: nueve lecciones y 15 pruebas unitarias totales; smoke B02 en Chromium válido (escucha obligatoria, 7/8, recuperación de sesión offline, copia JSON y desbloqueo), build correcto. B01 regresión E2E correcta.
+
+CI feature/b02-academy: PASS (https://github.com/Andres0203/sonar/actions/runs/51954214159), revisión 8046604. No sustituye la validación física/WebKit.
