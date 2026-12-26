@@ -1,3 +1,4 @@
+import {validSpaceQuestion} from './space';
 import {validDynamicsQuestion} from './dynamics';
 import {gradeFeedback,validFeedbackQuestion} from './feedback';
 import {validEQQuestion} from './eq';
@@ -38,7 +39,7 @@ function grade(l:NonNullable<ReturnType<typeof byId>>,q:Question,id:string){
  if(!l.options.some(o=>o.id===id))throw Error('Respuesta inválida.');
  return id===q.correctId;
 }
-function validQuestion(l:NonNullable<ReturnType<typeof byId>>,q:Question){const o=l.options.find(o=>o.id===q.correctId);return !!o&&(l.kind==='dynamics'?validDynamicsQuestion(q):q.dynamics===undefined&&(l.kind==='feedback'?validFeedbackQuestion(q):q.feedback===undefined&&(l.kind==='eq'?validEQQuestion(q):q.eq===undefined&&Number.isFinite(q.frequency)&&q.frequency>=o.from&&q.frequency<=o.to)));}
+function validQuestion(l:NonNullable<ReturnType<typeof byId>>,q:Question){const o=l.options.find(o=>o.id===q.correctId);return !!o&&(l.kind==='space'?validSpaceQuestion(q):q.space===undefined&&(l.kind==='dynamics'?validDynamicsQuestion(q):q.dynamics===undefined&&(l.kind==='feedback'?validFeedbackQuestion(q):q.feedback===undefined&&(l.kind==='eq'?validEQQuestion(q):q.eq===undefined&&Number.isFinite(q.frequency)&&q.frequency>=o.from&&q.frequency<=o.to))));}
 export function validate(value:unknown):Progress{
   if(!value||typeof value!=='object')throw new Error('Progreso no válido.');
   const p=value as Progress;
@@ -48,7 +49,7 @@ export function validate(value:unknown):Progress{
     const l=byId(r.lessonId);
     if(!l||r.total!==l.questions||!Number.isInteger(r.score)||r.score<0||r.score>r.total||typeof r.finishedAt!=='string'||!Number.isFinite(Date.parse(r.finishedAt)))throw new Error('Resultado no válido.');
     if(!legalMode(r.mode)||(r.day!==undefined&&!validDay(r.day)))throw new Error('Fecha o modo no válido.');
-    if((l.kind==='eq'||l.kind==='feedback'||l.kind==='dynamics')&&r.questions===undefined||(r.questions!==undefined)!==(r.answers!==undefined))throw new Error('Detalle incompleto.');
+    if((l.kind==='eq'||l.kind==='feedback'||l.kind==='dynamics'||l.kind==='space')&&r.questions===undefined||(r.questions!==undefined)!==(r.answers!==undefined))throw new Error('Detalle incompleto.');
     if(r.questions!==undefined){if(!Array.isArray(r.questions)||!Array.isArray(r.answers)||r.questions.length!==r.total||r.answers.length!==r.total)throw new Error('Detalle no válido.');
       for(let i=0;i<r.total;i++){const q=r.questions[i],a=r.answers[i];if(!validQuestion(l,q)||a.correct!==grade(l,q,a.optionId))throw new Error('Detalle no válido.');}if(r.answers.filter(a=>a.correct).length!==r.score)throw new Error('Puntuación inconsistente.');}
   }

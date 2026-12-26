@@ -23,7 +23,7 @@ Los rangos se entrenan con tonos dentro de la banda, evitando los extremos de 20
 
 ## B04 — Retos y entrenamiento adaptativo
 
-- XP, nivel cada 250 XP, racha de días de entrenamiento, monedas y rangos por habilidades dominadas. No hay vidas, penalizaciones ni compras reales. Los rangos actuales son provisionales sobre las veintisiete lecciones implementadas, no una certificación profesional.
+- XP, nivel cada 250 XP, racha de días de entrenamiento, monedas y rangos por habilidades dominadas. No hay vidas, penalizaciones ni compras reales. Los rangos actuales son provisionales sobre las treinta y seis lecciones implementadas, no una certificación profesional.
 - Práctica recomendada según resultados recientes y tiempo desde el último entrenamiento. Cada opción aparece al menos una vez; el resto refuerza los errores observados. Perfil de confusiones a partir del historial detallado reciente.
 - Evaluación diagnóstica opcional por competencia, sin explicaciones ni indicaciones de acierto antes del resultado final. Dominar una habilidad por diagnóstico no marca las anteriores como dominadas; la práctica no desbloquea habilidades.
 - Tres fondos cosméticos canjeables con monedas, persistentes offline. La mascota conserva su pose original y animación de respuesta.
@@ -79,8 +79,24 @@ Procesamiento determinista PCM de 2,4 s: sintetiza transitorios y pasajes suaves
 
 Compensación RMS digital en identificación, threshold, ratio, attack, release y clasificación de procesadores; no se compensa automáticamente en GR y Makeup Gain porque la diferencia de nivel es parte del ejercicio. Se conserva ganancia común y techo de pico 0,2 FS; en Makeup Gain se reserva margen para la ganancia máxima, evitando que cambiar B modifique el nivel de A. El límite del volumen master y fundidos anteriores siguen intactos. Métricas postrespuesta: GR máxima, pérdida RMS antes de makeup, makeup aplicado, calculadas a 48 kHz. En diagnóstico no se muestran pistas durante las preguntas. Validación perceptual y RMS frente a sonoridad percibida aún pendientes.
 
-Historial v1, semilla/dificultad verificadas, práctica adaptativa por errores y textura/variables de fuente según ejercicio. GR sostenida conserva señal de referencia fija; su adaptación es por repetición de errores. Rangos anteriores conservados salvo Maestro, que ahora exige las 27 competencias. No se altera la economía ni el diseño. Sin música, micrófono o backend. No se ha incorporado un laboratorio de dinámica libre continuo; los ejemplos y comparaciones están en Academia y Retos.
+Historial v1, semilla/dificultad verificadas, práctica adaptativa por errores y textura/variables de fuente según ejercicio. GR sostenida conserva señal de referencia fija; su adaptación es por repetición de errores. Rangos anteriores conservados salvo Maestro, que en B07 exigía 27 competencias. No se altera la economía ni el diseño. Sin música, micrófono o backend. No se ha incorporado un laboratorio de dinámica libre continuo; los ejemplos y comparaciones están en Academia y Retos.
 Pruebas: `npm test`, `npm run build`, `CHROMIUM_PATH=/ruta/al/chromium python tests/dynamics_smoke.py`. WebKit y dispositivos físicos pendientes.
+
+## B08 — Reverb y Delay (0.8.0)
+
+Nueve competencias nuevas (36 totales):
+- Reverb o delay: señal seca, cola difusa o ecos.
+- Tipo de reverb: modelos sintéticos Room, Hall y Plate con perfiles de reflexiones tempranas, densidad, pre-delay, decay y damping distintos.
+- Decay: 0,4 / 1,2 / 2,4 s nominales de graves; Pre-delay: 0 / 40 / 100 ms.
+- Reverb Wet/Dry y Delay Wet/Dry: 15 / 35 / 65 % wet, mezcla lineal con ruta wet normalizada al RMS de la señal seca antes de mezclar.
+- Damping: bajo (15 %), medio (50 %) y alto (85 %); decaimiento nominal de agudos = decay × (1 − 0,75 × damping).
+- Tiempo de delay: 80 / 180 / 320 ms; Feedback de delay: 0 / 35 / 60 %, eco inicial y hasta siete repeticiones geométricas.
+
+DSP: convolución lineal por FFT con respuesta al impulso mono artificial y determinista. Reflexiones tempranas discretas más cola de ruido difuso con separación espectral de tres polos y envolventes exponenciales independientes; no son IR medidas ni emulación de una unidad propietaria. Decay nominal describe la envolvente (−60 dB de amplitud), no una medición RT60 de recinto. Delay de taps finitos, sin bucle de audio real. Fuente no musical de transitorios sintéticos 0,75 s, búfer A/B de igual duración 3,8 s que permite escuchar la cola completa; procesamiento acotado y fundidos, RMS del búfer completo igualado, pico ≤0,2 FS mediante reducción común. No se equipara LUFS ni sonoridad perceptual. Se mantiene el volumen seguro digital existente, sin micrófono, música externa o backend.
+
+Aprendizaje, diagnóstico sin pistas, práctica adaptativa por errores y variación del tipo/color de fuente; intensidad wet variable según modalidad. Feedback tras respuesta con parámetros nominales de cola/mezcla/retardo. Progreso v1 validado, offline, recompensas, mascota y diseño conservados. Maestro requiere ahora las 36 competencias; no se cambia economía ni otros rangos. No hay estéreo, IR real, modulación, delay sincronizado a BPM, ni editor libre de efectos en este bloque. WebKit y escucha física/perceptual todavía requieren validación.
+
+Pruebas: `npm test`, `npm run build`, `CHROMIUM_PATH=/ruta/al/chromium python tests/space_smoke.py` contra preview. Opcionalmente `SPACE_GROUP=0/1/2` divide la prueba en tres grupos independientes.
 
 ## Diseño aprobado — fase 02 (26/12/2026)
 

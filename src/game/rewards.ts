@@ -1,3 +1,4 @@
+import {spaceQuestion} from '../academy/space';
 import {dynamicsQuestion} from '../academy/dynamics';
 import {feedbackQuestion,feedbackAnswerLabel} from '../academy/feedback';
 import {difficultyFor,eqQuestion} from '../academy/eq';
@@ -68,7 +69,7 @@ export function adaptiveQuestions(p:Progress,l:Lesson,random:()=>number=Math.ran
  if(!weak.length)return base;
  const coverage=base.slice(0,l.options.length),rest=base.slice(l.options.length);
  const focused=Math.ceil(rest.length/2);
- const targets=Array.from({length:focused},(_,i)=>{const o=weak[i%weak.length];if(l.kind==='dynamics')return dynamicsQuestion(o.id,random,difficulty);if(l.kind==='feedback')return feedbackQuestion(o.id,random,difficulty);if(l.kind==='eq')return eqQuestion(o.id,random,difficulty);const pool=base.filter(q=>q.correctId===o.id);return pool[Math.floor(random()*pool.length)];});
+ const targets=Array.from({length:focused},(_,i)=>{const o=weak[i%weak.length];if(l.kind==='space')return spaceQuestion(o.id,random,difficulty);if(l.kind==='dynamics')return dynamicsQuestion(o.id,random,difficulty);if(l.kind==='feedback')return feedbackQuestion(o.id,random,difficulty);if(l.kind==='eq')return eqQuestion(o.id,random,difficulty);const pool=base.filter(q=>q.correctId===o.id);return pool[Math.floor(random()*pool.length)];});
  const q=[...coverage,...rest.slice(0,rest.length-focused),...targets];for(let i=q.length-1;i>0;i--){const j=Math.floor(random()*(i+1));[q[i],q[j]]=[q[j],q[i]];}
  return q;
 }

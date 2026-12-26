@@ -1,3 +1,4 @@
+import {prepareSpace,type SpaceScene} from './space';
 import {prepareDynamics,type DynamicsScene} from './dynamics';
 import {prepareFeedback,type FeedbackScene} from './feedback';
 import {PEAK_LIMIT,preparePair,type SourceSpec,type EQ,type Metrics,type Pair,metrics} from './dsp';
@@ -61,6 +62,9 @@ export class SonarEngine {
   }
   async playDynamics(scene:DynamicsScene,makeup:number|undefined,variant:'A'|'B'){
     return this.playPair(rate=>prepareDynamics(rate,scene,makeup),variant);
+  }
+  async playSpace(scene:SpaceScene,variant:'A'|'B'){
+    return this.playPair(rate=>prepareSpace(rate,scene),variant);
   }
   private async playPair(prepare:(rate:number)=>Pair,variant:'A'|'B'){
     const id=++this.generation;
