@@ -1,5 +1,6 @@
 """B09 production-browser smoke. Set STEREO_GROUP=0/1/2 for three independent shards."""
 import os
+from browser_support import launch, url
 from playwright.sync_api import sync_playwright,expect
 def saved(page):
     return page.evaluate("""() => new Promise((resolve,reject)=>{const r=indexedDB.open('sonar-academy',1);r.onerror=()=>reject(r.error);r.onsuccess=()=>{const db=r.result,tx=db.transaction('progress'),g=tx.objectStore('progress').get('state');g.onsuccess=()=>resolve(g.result);g.onerror=()=>reject(g.error);tx.oncomplete=()=>db.close();};})""")
@@ -8,10 +9,10 @@ labels=[{'left':'Izquierda','center':'Centro','right':'Derecha'},{'narrow':'Estr
 group=os.getenv('STEREO_GROUP','all')
 if group!='all':modes=modes[int(group)*3:int(group)*3+3]
 with sync_playwright() as p:
-    browser=p.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH','/usr/bin/chromium'),args=['--no-sandbox'])
+    browser=launch(p)
     context=browser.new_context(viewport={'width':390,'height':844},reduced_motion='reduce')
     page=context.new_page();errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
-    page.goto('http://127.0.0.1:4173/')
+    page.goto(url())
     nav=page.get_by_role('navigation')
     nav.get_by_role('button',name='Academia').click()
     expect(page.get_by_role('heading',name='Estéreo, fase y saturación',exact=True)).to_be_visible()

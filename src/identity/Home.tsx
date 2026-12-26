@@ -1,9 +1,10 @@
+import {validateAsync} from '../academy/validation';
 import {useEffect,useState} from 'react';
 import mascotUrl from './mascot.webp';
 import {createStore,passed,unlocked,type Progress} from '../academy/progress';
 import {LESSONS,byId} from '../academy/curriculum';
 import {type Identity,type Theme} from './settings';
-const store=createStore();
+const store=createStore(validateAsync);
 import {stats} from '../game/rewards';
 export type View='home'|'academy'|'lab'|'challenges'|'profile';
 export function Mascot({name,celebrating=false}:{name:string;celebrating?:boolean}){
@@ -19,8 +20,8 @@ export function Home({identity,active,navigate}:{identity:Identity;active:boolea
   <section className={'welcome-card '+(progress?.rewards?.equipped?'studio-'+progress.rewards.equipped:'')}>
     <div className="welcome-text"><div className="mascot-name">{identity.name}</div><h1>Escucha.<br/>Entrena.<br/>Domina.</h1><p>Una frecuencia a la vez.</p></div><Mascot name={identity.name} celebrating={mastered>0}/>
   </section>
-  {game&&<section className="panel game-stats"><div className="game-numbers"><div><small>Experiencia</small><strong>{game.xp} XP</strong><small>Nivel {game.level}</small></div><div><small>Racha</small><strong>{game.streak} días</strong><small>{game.today?'Hoy completado':'Entrena a tu ritmo'}</small></div><div><small>Monedas</small><strong>{game.coins}</strong><small>{game.rank}</small></div></div><div className="progress-track" aria-label="Experiencia hasta siguiente nivel"><div style={{width:game.levelXP/250*100+'%'}}/></div><button className="plain-button" onClick={()=>navigate('challenges')}>Ver retos y recompensas →</button></section>}
-  <section className="home-progress panel"><div className="section-line"><h2>Tu entrenamiento</h2><span>{progress?mastered+'/'+LESSONS.length:'—'}</span></div><div className="progress-track" aria-label="Lecciones dominadas"><div style={{width:mastered/LESSONS.length*100+'%'}}/></div>
+  {game&&<section className="panel game-stats"><div className="game-numbers"><div><small>Experiencia</small><strong>{game.xp} XP</strong><small>Nivel {game.level}</small></div><div><small>Racha</small><strong>{game.streak} días</strong><small>{game.today?'Hoy completado':'Entrena a tu ritmo'}</small></div><div><small>Monedas</small><strong>{game.coins}</strong><small>{game.rank}</small></div></div><div className="progress-track" role="progressbar" aria-label="Experiencia hasta siguiente nivel" aria-valuemin={0} aria-valuemax={250} aria-valuenow={game.levelXP}><div style={{width:game.levelXP/250*100+'%'}}/></div><button className="plain-button" onClick={()=>navigate('challenges')}>Ver retos y recompensas →</button></section>}
+  <section className="home-progress panel"><div className="section-line"><h2>Tu entrenamiento</h2><span>{progress?mastered+'/'+LESSONS.length:'—'}</span></div><div className="progress-track" role="progressbar" aria-label="Lecciones dominadas" aria-valuemin={0} aria-valuemax={LESSONS.length} aria-valuenow={mastered}><div style={{width:mastered/LESSONS.length*100+'%'}}/></div>
    <div className="next-lesson"><div><small>{progress?.session?'Sesión guardada':'Tu próxima lección'}</small><strong>{next?.title??(progress?'Repasa lo aprendido':'Cargando…')}</strong></div><button className="primary home-continue" onClick={()=>navigate('academy')}>{progress?.session?'Continuar':'Entrenar'} →</button></div>
    {error&&<p role="alert">No se pudo consultar el progreso. Abre Academia para reintentar.</p>}
   </section>

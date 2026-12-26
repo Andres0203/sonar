@@ -7,11 +7,11 @@ export default defineConfig({
   plugins: [react(), {
     name: 'sonar-offline-shell',
     generateBundle(_, bundle) {
-      const files = [...Object.keys(bundle), 'manifest.webmanifest', 'icon.svg'];
+      const files = [...Object.keys(bundle), 'manifest.webmanifest', 'icon.svg', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
       // index.html is emitted by Vite later in some versions; always include it.
       if (!files.includes('index.html')) files.push('index.html');
-      const hash = createHash('sha256').update(files.sort().join('|') + 'B01-v2');
-      for (const path of ['index.html','public/manifest.webmanifest','public/icon.svg']) hash.update(readFileSync(path));
+      const hash = createHash('sha256').update(files.sort().join('|') + 'B11-v1');
+      for (const path of ['index.html','public/manifest.webmanifest','public/icon.svg','public/icon-180.png','public/icon-192.png','public/icon-512.png']) hash.update(readFileSync(path));
       const revision = hash.digest('hex').slice(0,16);
       this.emitFile({ type:'asset', fileName:'sw.js', source:`
 const scope = self.registration.scope;

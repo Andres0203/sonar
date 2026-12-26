@@ -42,19 +42,27 @@ function grade(l:NonNullable<ReturnType<typeof byId>>,q:Question,id:string){
  if(!l.options.some(o=>o.id===id))throw Error('Respuesta inválida.');
  return id===q.correctId;
 }
-function validQuestion(l:NonNullable<ReturnType<typeof byId>>,q:Question){const o=l.options.find(o=>o.id===q.correctId);return !!o&&(l.kind==='foh'?validFohQuestion(q):q.foh===undefined&&(l.kind==='stereo'?validStereoQuestion(q):q.stereo===undefined&&(l.kind==='space'?validSpaceQuestion(q):q.space===undefined&&(l.kind==='dynamics'?validDynamicsQuestion(q):q.dynamics===undefined&&(l.kind==='feedback'?validFeedbackQuestion(q):q.feedback===undefined&&(l.kind==='eq'?validEQQuestion(q):q.eq===undefined&&Number.isFinite(q.frequency)&&q.frequency>=o.from&&q.frequency<=o.to))))));}
-export function validate(value:unknown):Progress{
-  if(!value||typeof value!=='object')throw new Error('Progreso no válido.');
+function validQuestion(l:NonNullable<ReturnType<typeof byId>>,q:Question){if(!q||typeof q!=='object'||Array.isArray(q))return false;const o=l.options.find(o=>o.id===q.correctId);return !!o&&(l.kind==='foh'?validFohQuestion(q):q.foh===undefined&&(l.kind==='stereo'?validStereoQuestion(q):q.stereo===undefined&&(l.kind==='space'?validSpaceQuestion(q):q.space===undefined&&(l.kind==='dynamics'?validDynamicsQuestion(q):q.dynamics===undefined&&(l.kind==='feedback'?validFeedbackQuestion(q):q.feedback===undefined&&(l.kind==='eq'?validEQQuestion(q):q.eq===undefined&&Number.isFinite(q.frequency)&&q.frequency>=o.from&&q.frequency<=o.to))))));}
+/** Reuse only a byte-identical, already validated result at the same index. Never trust a persisted validation flag. */
+export function createProgressValidator(){
+ let previous:string[]=[];
+ return function validate(value:unknown):Progress{
+  if(!value||typeof value!=='object'||Array.isArray(value))throw new Error('Progreso no válido.');
   const p=value as Progress;
   if(p.version!==1||!Array.isArray(p.results))throw new Error('Versión de progreso incompatible.');
-  const legalMode=(mode:unknown)=>mode===undefined||['lesson','practice','diagnostic'].includes(String(mode));
-  for(const r of p.results){
+  const legalMode=(mode:unknown)=>mode===undefined||mode==='lesson'||mode==='practice'||mode==='diagnostic';
+  const verified:string[]=[];
+  for(const [index,r] of p.results.entries()){
+    if(!r||typeof r!=='object'||Array.isArray(r))throw Error('Resultado no válido.');
+    const snapshot=JSON.stringify(r);
+    const unchanged=previous[index]===snapshot;
     const l=byId(r.lessonId);
     if(!l||r.total!==l.questions||!Number.isInteger(r.score)||r.score<0||r.score>r.total||typeof r.finishedAt!=='string'||!Number.isFinite(Date.parse(r.finishedAt)))throw new Error('Resultado no válido.');
-    if(!legalMode(r.mode)||(r.day!==undefined&&!validDay(r.day)))throw new Error('Fecha o modo no válido.');
+    if(!legalMode(r.mode)||(r.day!==undefined&&(typeof r.day!=='string'||!validDay(r.day))))throw new Error('Fecha o modo no válido.');
     if((l.kind==='eq'||l.kind==='feedback'||l.kind==='dynamics'||l.kind==='space'||l.kind==='stereo'||l.kind==='foh')&&r.questions===undefined||(r.questions!==undefined)!==(r.answers!==undefined))throw new Error('Detalle incompleto.');
     if(r.questions!==undefined){if(!Array.isArray(r.questions)||!Array.isArray(r.answers)||r.questions.length!==r.total||r.answers.length!==r.total)throw new Error('Detalle no válido.');
-      for(let i=0;i<r.total;i++){const q=r.questions[i],a=r.answers[i];if(!validQuestion(l,q)||a.correct!==grade(l,q,a.optionId))throw new Error('Detalle no válido.');}if(r.answers.filter(a=>a.correct).length!==r.score)throw new Error('Puntuación inconsistente.');}
+      for(let i=0;i<r.total;i++){const q=r.questions[i],a=r.answers[i];if(!validQuestion(l,q)||!a||typeof a.optionId!=='string'||typeof a.correct!=='boolean'||!unchanged&&a.correct!==grade(l,q,a.optionId))throw new Error('Detalle no válido.');}if(r.answers.filter(a=>a.correct).length!==r.score)throw new Error('Puntuación inconsistente.');}
+    verified.push(snapshot);
   }
   if(p.session!==null){
     const s=p.session,l=s&&byId(s.lessonId);
@@ -62,13 +70,16 @@ export function validate(value:unknown):Progress{
     for(const q of s.questions){
       if(!validQuestion(l,q))throw new Error('Pregunta no válida.');
     }
-    for(let i=0;i<s.answers.length;i++){const a=s.answers[i];if(a.correct!==grade(l,s.questions[i],a.optionId))throw new Error('Respuesta no válida.');}
+    for(let i=0;i<s.answers.length;i++){const a=s.answers[i];if(!a||typeof a.optionId!=='string'||typeof a.correct!=='boolean'||a.correct!==grade(l,s.questions[i],a.optionId))throw new Error('Respuesta no válida.');}
   }
   validateRewards(p);
+  previous=verified;
   return p;
+ };
 }
-export type ProgressStore={load:()=>Promise<Progress>;save:(p:Progress,expected:Progress)=>Promise<void>};
-export function createStore():ProgressStore{
+export const validate=(value:unknown):Progress=>createProgressValidator()(value);
+export type ProgressStore={load:()=>Promise<Progress>;readRaw:()=>Promise<unknown>;save:(p:Progress,expected:unknown)=>Promise<void>};
+export function createStore(check:(value:unknown)=>Progress|Promise<Progress>=validate):ProgressStore{
   let opening:Promise<IDBDatabase>|undefined;
   function db(){
     if(!opening)opening=new Promise((resolve,reject)=>{
@@ -80,15 +91,16 @@ export function createStore():ProgressStore{
     });
     return opening.catch(e=>{opening=undefined;throw e;});
   }
+  async function readRaw(){const d=await db();return new Promise<unknown>((resolve,reject)=>{const tx=d.transaction('progress','readonly'),req=tx.objectStore('progress').get('state');req.onsuccess=()=>resolve(req.result===undefined?initialProgress():req.result);req.onerror=()=>reject(req.error);tx.onabort=()=>reject(tx.error);});}
   return {
-    async load(){const d=await db();return new Promise<Progress>((resolve,reject)=>{const tx=d.transaction('progress','readonly'), req=tx.objectStore('progress').get('state');req.onsuccess=()=>{try{resolve(req.result===undefined?initialProgress():validate(req.result));}catch(e){reject(e);}};req.onerror=()=>reject(req.error);tx.onabort=()=>reject(tx.error);});},
-    async save(p,expected){validate(p);const d=await db();return new Promise<void>((resolve,reject)=>{
+    readRaw,
+    async load(){return check(await readRaw());},
+    async save(p,expected){const checked=await check(p);const d=await db();return new Promise<void>((resolve,reject)=>{
       const tx=d.transaction('progress','readwrite'), os=tx.objectStore('progress'), req=os.get('state');
       let conflict=false;
       req.onsuccess=()=>{
         const current=req.result===undefined?initialProgress():req.result;
-        if(JSON.stringify(current)!==JSON.stringify(expected)){conflict=true;tx.abort();return;}
-        os.put(p,'state');
+        try{if(JSON.stringify(current)!==JSON.stringify(expected)){conflict=true;tx.abort();return;}os.put(checked,'state');}catch{conflict=true;tx.abort();}
       };
       tx.oncomplete=()=>resolve();tx.onerror=()=>reject(tx.error);
       tx.onabort=()=>reject(conflict?new Error('El progreso cambió en otra ventana. Recarga para conservar los cambios.'):tx.error);

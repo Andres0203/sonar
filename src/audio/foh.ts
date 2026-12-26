@@ -31,9 +31,13 @@ function source(rate:number,s:FohScene,seconds:number){
  return x.map((v,i)=>{const t=i/rate,phase=(t+.031*(s.seed%4))%.48,env=phase<.25?Math.min(1,phase/.015)*Math.min(1,(.25-phase)/.045):.035;return v/peak*(.04+env*(.35+.25*Math.sin(t*13)**2));});
 }
 const dynamics=(x:Float32Array,rate:number,ratio:number)=>processDynamics(x,rate,{kind:'compressor',thresholdDb:-25,ratio,attackMs:5,releaseMs:100}).data;
-function render(rate:number,s:FohScene,a:FohAdjustment,seconds=FOH_SECONDS,clean=false):StereoBuffer{
- const f=faultSettings(s),input=source(rate,s,seconds);
- let data=dynamics(input,rate,clean?2:a.ratio||f.ratio);
+function renderer(rate:number,s:FohScene){
+ const f=faultSettings(s),input=source(rate,s,FOH_SECONDS),compressed=new Map<number,Float32Array>();
+ return (a:FohAdjustment,clean=false):StereoBuffer=>{
+ const ratio=clean?2:a.ratio||f.ratio;
+ let base=compressed.get(ratio);if(!base){base=dynamics(input,rate,ratio);compressed.set(ratio,base);}
+ // Every branch owns its PCM; the cached compressor output is never mutated.
+ let data=Float32Array.from(base);
  if(!clean){
   if(f.boost)data=applyEQ(data,rate,{frequency:f.frequency,gainDb:f.boost,q:f.q});
   if(f.ring){const amp=metrics(data).rms*Math.SQRT2*([1.15,.9,.7][s.difficulty]);for(let i=0;i<data.length;i++)data[i]+=amp*Math.min(1,i/(rate*.15))*Math.sin(2*Math.PI*f.frequency*i/rate);}
@@ -42,11 +46,12 @@ function render(rate:number,s:FohScene,a:FohAdjustment,seconds=FOH_SECONDS,clean
   if(send){const delay=Math.round(rate*.135),original=data;data=original.map((v,i)=>v+send*(i>=delay?original[i-delay]:0)+send*.35*(i>=2*delay?original[i-2*delay]:0));}
  }
  fade(data,rate);return [data,data.map(v=>v*(!clean&&f.flip!==a.flip?-1:1))];
+ };
 }
 const scale=(s:StereoBuffer,g:number)=>{for(const x of s)for(let i=0;i<x.length;i++)x[i]*=g;};
 export function prepareFoh(rate:number,s:FohScene,adjust:FohAdjustment,mono=false):StereoPair{
  if(!validFohScene(s)||!validFohAdjustment(adjust)||!Number.isInteger(rate)||rate<18000||rate>192000||typeof mono!=='boolean')throw Error('Simulación FOH inválida');
- const a=render(rate,s,FOH_DEFAULT),b=render(rate,s,adjust),target=render(rate,s,FOH_DEFAULT,FOH_SECONDS,true);
+ const render=renderer(rate,s),a=render(FOH_DEFAULT),b=render(adjust),target=render(FOH_DEFAULT,true);
  const ma=stereoMetrics(a),mt=stereoMetrics(target),mb=stereoMetrics(b);
  // Fixed reference scale; candidate has independent emergency peak guard, not RMS normalization.
  const gain=Math.min(TARGET_RMS/mt.rms,PEAK_LIMIT/(3*Math.max(ma.peak,mt.peak)));
@@ -62,7 +67,7 @@ const cache=new Map<string,FohAssessment>();
 export function assessFoh(s:FohScene,a:FohAdjustment):FohAssessment{
  if(!validFohScene(s)||!validFohAdjustment(a))throw Error('Corrección FOH inválida');
  const key=JSON.stringify([s.seed,s.difficulty,s.fault,a.frequency,a.gainDb,a.q,a.ratio,a.send,a.flip]);const old=cache.get(key);if(old)return {...old};
- const rate=48000,seconds=FOH_SECONDS,target=render(rate,s,FOH_DEFAULT,seconds,true),bad=render(rate,s,FOH_DEFAULT,seconds),corrected=render(rate,s,a,seconds);
+ const rate=48000,render=renderer(rate,s),target=render(FOH_DEFAULT,true),bad=render(FOH_DEFAULT),corrected=render(a);
  const before=errorRatio(target,bad),after=errorRatio(target,corrected),improvementDb=Math.min(60,20*Math.log10(Math.max(before,1e-8)/Math.max(after,1e-8))),levelErrorDb=20*Math.log10(stereoMetrics(corrected).rms/stereoMetrics(target).rms);
  const f=faultSettings(s),filter=a.gainDb?[{frequency:a.frequency,gainDb:a.gainDb,q:a.q} satisfies EQ]:[];
  const attenuation=f.ring?-responseDb(rate,filter,f.frequency):undefined;

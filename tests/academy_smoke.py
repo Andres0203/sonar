@@ -1,16 +1,17 @@
 """B02 browser smoke against the production preview on localhost."""
 import json, os
+from browser_support import launch, url
 from playwright.sync_api import sync_playwright, expect
 
 def saved(page):
     return page.evaluate("""() => new Promise((resolve,reject)=>{const r=indexedDB.open('sonar-academy',1);r.onerror=()=>reject(r.error);r.onsuccess=()=>{const db=r.result,tx=db.transaction('progress'),g=tx.objectStore('progress').get('state');g.onsuccess=()=>resolve(g.result);g.onerror=()=>reject(g.error);tx.oncomplete=()=>db.close();};})""")
 with sync_playwright() as p:
-    browser=p.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH','/usr/bin/chromium'),args=['--no-sandbox'])
+    browser=launch(p)
     context=browser.new_context(viewport={'width':390,'height':844},reduced_motion='reduce',accept_downloads=True)
     page=context.new_page()
     errors=[]
     page.on('pageerror',lambda e:errors.append(str(e)))
-    page.goto('http://127.0.0.1:4173/')
+    page.goto(url())
     page.get_by_role('navigation').get_by_role('button',name='Academia').click()
     expect(page.get_by_role('heading',name='Academia',exact=True)).to_be_visible()
     expect(page.get_by_role('button',name='Tres regiones')).to_be_disabled()

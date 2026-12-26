@@ -1,11 +1,12 @@
 """B04 integration smoke. Uses a synthetic local history to exercise the reward shop."""
 import os
+from browser_support import launch, url
 from playwright.sync_api import sync_playwright,expect
 with sync_playwright() as p:
-    browser=p.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH','/usr/bin/chromium'),args=['--no-sandbox'])
+    browser=launch(p)
     context=browser.new_context(viewport={'width':390,'height':844},reduced_motion='reduce')
     page=context.new_page();errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
-    page.goto('http://127.0.0.1:4173/')
+    page.goto(url())
     expect(page.get_by_role('heading',name='Escucha. Entrena. Domina.')).to_be_visible()
     expect(page.get_by_text('0 XP',exact=True)).to_be_visible()
     page.evaluate("""() => new Promise((resolve,reject)=>{const open=indexedDB.open('sonar-academy',1);open.onsuccess=()=>{const db=open.result,tx=db.transaction('progress','readwrite');tx.objectStore('progress').put({version:1,session:null,results:[{lessonId:'r1',score:8,total:8,finishedAt:'2026-12-26T12:00:00Z'},{lessonId:'r1',score:8,total:8,finishedAt:'2026-12-26T13:00:00Z'}]},'state');tx.oncomplete=()=>{db.close();resolve()};tx.onerror=()=>reject(tx.error)};open.onerror=()=>reject(open.error)})""")

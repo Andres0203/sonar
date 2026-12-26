@@ -34,3 +34,16 @@
 .feedback-band legend{padding:0 .5rem;font-weight:700}
 .feedback-band .match-controls{margin:0}
 .feedback-metrics{display:grid;gap:.25rem;margin:.75rem 0}
+
+/* B11 — safe areas, accessible tap targets and reflow without iOS form zoom. */
+.shell{padding-top:max(18px,env(safe-area-inset-top));padding-left:max(16px,4vw,env(safe-area-inset-left));padding-right:max(16px,4vw,env(safe-area-inset-right))}
+.field select,.field input{font-size:16px;max-width:100%;min-width:0}
+.range input{min-height:44px}
+.plain-button,.danger-button,.academy-cta{min-height:44px}
+.lesson-info,.feedback-band,.eq-reference,.quiz,.learning{min-width:0;overflow-wrap:anywhere}
+.app-nav button{overflow-wrap:anywhere}
+@media(max-width:360px){.app-nav button{font-size:10px;padding:6px 1px}.shell{padding-inline:max(12px,env(safe-area-inset-left)) max(12px,env(safe-area-inset-right))}.welcome-card{grid-template-columns:1fr}.welcome-card .mascot{max-width:155px;justify-self:center}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.match-controls{grid-template-columns:repeat(auto-fit,minmax(115px,1fr))}.global-audio{flex-wrap:wrap}.answers{grid-template-columns:1fr}}
+.workbench{grid-template-columns:repeat(2,minmax(0,1fr))}
+.workbench>.panel,.safety>*{min-width:0}
+.signal i{min-width:0;flex-shrink:1}
+@media(max-width:680px){.workbench,.safety{grid-template-columns:minmax(0,1fr)}.signal{gap:2px}.play-buttons button{min-width:0;overflow-wrap:anywhere}}

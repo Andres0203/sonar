@@ -1,7 +1,8 @@
 import {useEffect,useRef,useState} from 'react';
 import type {EngineReport} from '../audio/engine';
 import {LESSONS,byId,describe,required,type Lesson} from './curriculum';
-import {begin,best,createStore,next,passed,quiz,submit,unlocked,validate,type Progress,type Result,type Mode} from './progress';
+import {begin,best,createStore,next,passed,quiz,submit,unlocked,type Progress,type Result,type Mode} from './progress';
+import {validateAsync} from './validation';
 import {COSMETICS,equip,recommend,stats,confusionProfile} from '../game/rewards';
 import {Mascot} from '../identity/Home';
 import {FohExercise,type PlayFoh} from "./FohExercise";
@@ -11,7 +12,7 @@ import {DynamicsExercise,type PlayDynamics} from './DynamicsExercise';
 import {FeedbackExercise,type PlayFeedback} from './FeedbackExercise';
 import {EQExercise,type PlayEQ} from './EQExercise';
 type Props={active:boolean;challenges:boolean;mascotName:string;report:EngineReport;canPlay:boolean;playTone:(f:number)=>void;playEQ:PlayEQ;playFeedback:PlayFeedback;playDynamics:PlayDynamics;playSpace:PlaySpace;playStereo:PlayStereo;playFoh:PlayFoh;stop:()=>void;};
-const store=createStore();
+const store=createStore(validateAsync);
 const frequencyLabel=(f:number)=>f.toLocaleString('es-CO')+' Hz';
 function World({title,lessons,progress,start,busy}:{title:string;lessons:Lesson[];progress:Progress;start:(id:string)=>void;busy:boolean}){
   return <section className="academy-world"><h2>{title}</h2><div className="lesson-list">{lessons.map(l=>{
@@ -35,8 +36,9 @@ export function Academy({active,challenges,mascotName,report,canPlay,playTone,pl
   const [latest,setLatest]=useState<Result|null>(null);
   const [confirmDiscard,setConfirmDiscard]=useState(false);
   const [backup,setBackup]=useState<Progress|null>(null);
+  const recoveryExpected=useRef<unknown>(undefined);
   const live=useRef(true);
-  const load=()=>{setError('');setProgress(null);void store.load().then(p=>{if(live.current)setProgress(p)}).catch(e=>{if(live.current)setError(e instanceof Error?e.message:'No se pudo abrir el progreso.')});};
+  const load=()=>{setError('');setBackup(null);recoveryExpected.current=undefined;setProgress(null);void store.load().then(p=>{if(live.current)setProgress(p)}).catch(e=>{if(live.current)setError(e instanceof Error?e.message:'No se pudo abrir el progreso.')});};
   useEffect(()=>{live.current=true;load();return()=>{live.current=false;pending.current=false;};},[]);
   const session=progress?.session, lesson=session&&byId(session.lessonId);
   const key=session?session.lessonId+':'+session.phase+':'+session.index:'';
@@ -44,7 +46,7 @@ export function Academy({active,challenges,mascotName,report,canPlay,playTone,pl
   useEffect(()=>{if(!active){pending.current=false;setHeard(false);setSelected(null);}},[active]);
   useEffect(()=>{
     if(active&&pending.current&&report.status==='idle'&&report.metrics){setHeard(true);pending.current=false;}
-    else if(report.status==='error')pending.current=false;
+    else if(report.status==='error'||report.status==='idle')pending.current=false;
   },[report,active]);
   async function persist(transform:(p:Progress)=>Progress,after?:(p:Progress)=>void){
     if(!progress||busyRef.current)return;
@@ -60,9 +62,22 @@ export function Academy({active,challenges,mascotName,report,canPlay,playTone,pl
     pending.current=isQuestion;playTone(f);
   }
   function exportBackup(){if(!progress)return;const a=document.createElement('a');const url=URL.createObjectURL(new Blob([JSON.stringify(progress,null,2)],{type:'application/json'}));a.href=url;a.download='sonar-progreso.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
-  async function readBackup(file:File|undefined){if(!file)return;setError('');setBackup(null);try{if(file.size>2_000_000)throw new Error('Copia demasiado grande.');setBackup(validate(JSON.parse(await file.text())));}catch(e){setError(e instanceof Error?e.message:'Copia inválida.');}}
+  async function readBackup(file:File|undefined){
+    if(!file||busyRef.current)return;
+    if(progress)setError('');setBackup(null);busyRef.current=true;setBusy(true);stop();
+    try{if(file.size>16_000_000)throw new Error('Copia demasiado grande (máximo 16 MB).');const checked=await validateAsync(JSON.parse(await file.text()));if(!progress)recoveryExpected.current=await store.readRaw();if(live.current)setBackup(checked);}
+    catch(e){if(live.current)setError(e instanceof Error?e.message:'Copia inválida.');}
+    finally{busyRef.current=false;if(live.current)setBusy(false);}
+  }
   function start(id:string,mode:Mode='lesson'){setLatest(null);void persist(p=>begin(p,id,mode),()=>setShowRoute(false));}
-  if(!progress)return <section className="panel"><h1>Academia</h1>{error?<><p role="alert">{error}</p><button className="academy-cta" onClick={load}>Reintentar</button></>:<p role="status">Cargando progreso…</p>}</section>;
+  async function restoreDamaged(){
+    if(!backup||recoveryExpected.current===undefined||busyRef.current)return;
+    busyRef.current=true;setBusy(true);setError('');
+    try{await store.save(backup,recoveryExpected.current);if(live.current){setProgress(backup);setBackup(null);setLatest(null);recoveryExpected.current=undefined;}}
+    catch(e){if(live.current)setError(e instanceof Error?e.message:'No se pudo recuperar el progreso.');}
+    finally{busyRef.current=false;if(live.current)setBusy(false);}
+  }
+  if(!progress)return <section className="panel"><h1>Academia</h1>{error||backup?<>{error&&<p role="alert">{error}</p>}<p className="note">No se borraron datos. Puedes reintentar o recuperar una copia JSON válida.</p><button className="academy-cta" disabled={busy} onClick={load}>Reintentar</button><label className="plain-button backup-file">Importar copia<input aria-label="Importar copia de progreso" type="file" accept="application/json,.json" disabled={busy} onChange={e=>{void readBackup(e.target.files?.[0]);e.target.value=''}}/></label>{backup&&<div className="discard"><p>La copia contiene {backup.results.length} resultados. La recuperación reemplaza los datos locales actuales.</p><button className="plain-button" disabled={busy} onClick={()=>{setBackup(null);setError('Recuperación cancelada.');}}>Cancelar</button><button className="danger-button" disabled={busy} onClick={()=>void restoreDamaged()}>Confirmar recuperación</button></div>}</>:<p role="status">Validando historial…</p>}</section>;
   const route=showRoute||!session||!lesson;
   const summary=stats(progress),confusions=confusionProfile(progress),daily=recommend(progress,LESSONS.filter(l=>unlocked(progress,l.id)));
   if(route)return <div className="academy">
@@ -90,7 +105,7 @@ export function Academy({active,challenges,mascotName,report,canPlay,playTone,pl
   const playing=report.status==='playing';
   return <div className="academy lesson-session">
     <div className="session-top"><button className="plain-button" disabled={busy} onClick={()=>{stop();pending.current=false;setHeard(false);setShowRoute(true)}}>← Academia</button><span>{lesson.title}</span><span>{session.phase==='learn'?'Referencias':session.index+1+'/'+session.questions.length}</span></div>
-    <div className="progress-track" aria-label={session.answers.length+' de '+session.questions.length+' respuestas'}><div style={{width:session.answers.length/session.questions.length*100+'%'}}/></div>
+    <div className="progress-track" role="progressbar" aria-label="Respuestas completadas" aria-valuemin={0} aria-valuemax={session.questions.length} aria-valuenow={session.answers.length}><div style={{width:session.answers.length/session.questions.length*100+'%'}}/></div>
     {error&&<div className="academy-error" role="alert">{error}{error.includes('otra ventana')&&<button className="plain-button" onClick={load}>Recargar progreso</button>}</div>}
     {lesson.kind==='foh'?<FohExercise key={key} lesson={lesson} question={q} session={session} answer={answer} active={active} busy={busy} canPlay={canPlay} report={report} playFoh={playFoh} stop={stop} mascotName={mascotName} onLearn={()=>void persist(quiz)} onSubmit={id=>void persist(p=>submit(p,id))} onNext={()=>void persist(p=>next(p),p=>{if(!p.session)setLatest(p.results.at(-1)??null)})}/>:lesson.kind==='stereo'?<StereoExercise key={key} lesson={lesson} question={q} session={session} answer={answer} active={active} busy={busy} canPlay={canPlay} report={report} playStereo={playStereo} mascotName={mascotName} onLearn={()=>void persist(quiz)} onSubmit={id=>void persist(p=>submit(p,id))} onNext={()=>void persist(p=>next(p),p=>{if(!p.session)setLatest(p.results.at(-1)??null)})}/>:lesson.kind==='space'?<SpaceExercise key={key} lesson={lesson} question={q} session={session} answer={answer} active={active} busy={busy} canPlay={canPlay} report={report} playSpace={playSpace} mascotName={mascotName} onLearn={()=>void persist(quiz)} onSubmit={id=>void persist(p=>submit(p,id))} onNext={()=>void persist(p=>next(p),p=>{if(!p.session)setLatest(p.results.at(-1)??null)})}/>:lesson.kind==='dynamics'?<DynamicsExercise key={key} lesson={lesson} question={q} session={session} answer={answer} active={active} busy={busy} canPlay={canPlay} report={report} stop={stop} playDynamics={playDynamics} mascotName={mascotName} onLearn={()=>void persist(quiz)} onSubmit={id=>void persist(p=>submit(p,id))} onNext={()=>void persist(p=>next(p),p=>{if(!p.session)setLatest(p.results.at(-1)??null)})}/>:lesson.kind==='feedback'?<FeedbackExercise key={key} lesson={lesson} question={q} session={session} answer={answer} active={active} busy={busy} canPlay={canPlay} report={report} stop={stop} playFeedback={playFeedback} mascotName={mascotName} onLearn={()=>void persist(quiz)} onSubmit={id=>void persist(p=>submit(p,id))} onNext={()=>void persist(p=>next(p),p=>{if(!p.session)setLatest(p.results.at(-1)??null)})}/>:lesson.kind==='eq'?<EQExercise key={key} lesson={lesson} question={q} session={session} answer={answer} active={active} busy={busy} canPlay={canPlay} report={report} stop={stop} playEQ={playEQ} mascotName={mascotName} onLearn={()=>void persist(quiz)} onSubmit={id=>void persist(p=>submit(p,id))} onNext={()=>void persist(p=>next(p),p=>{if(!p.session)setLatest(p.results.at(-1)??null)})}/>:session.phase==='learn'?<section className="panel learning"><h1>Aprende a escucharlas.</h1><p>{lesson.description} Escucha las referencias y compáralas tantas veces como quieras.</p><div className="reference-list">{lesson.options.map(o=><button disabled={!canPlay||busy} key={o.id} onClick={()=>requestTone(o.reference)} className="reference-button"><span className="ref-play" aria-hidden>▶</span><span><strong>{o.label}</strong><small>{lesson.kind==='range'?describe(o)+' · referencia '+frequencyLabel(o.reference):'Tono de referencia'}</small></span></button>)}</div><button className="academy-cta" disabled={busy||!canPlay} onClick={()=>void persist(quiz)}>Comenzar ejercicio</button>{!canPlay&&<p className="note">Activa el audio y el nivel digital antes de empezar.</p>}</section>:
       <section className="panel quiz"><h1>{lesson.kind==='range'?'¿A qué región pertenece?':'¿Qué frecuencia escuchas?'}</h1><p>{answer?(isDiagnostic?'Respuesta guardada. Continúa sin pistas.':'Compara la respuesta con su referencia.'):'Reproduce el tono completo y selecciona una opción.'}</p>

@@ -127,6 +127,14 @@ Retos ofrece evaluación diagnóstica sin pistas, práctica adaptativa por famil
 
 Pruebas: `npm test`, `npm run build`, `CHROMIUM_PATH=/ruta/al/chromium python tests/foh_smoke.py` con preview.
 
+## B11 — Candidata 1.0.0-rc.1
+
+Validación y endurecimiento sin incorporar nuevas competencias ni cambiar la identidad aprobada. Historial validado en Worker, reutilizando únicamente resultados byte-idénticos ya comprobados durante la sesión y revalidando estructura y respuestas nuevas. La importación y restauración requieren confirmación; la recuperación de estado inválido permite una copia válida, con comprobación de escritura concurrente. Respaldo JSON de hasta 16 MB al importar; exportar periódicamente. No se persiste una bandera de validación que permita saltar el control en un arranque nuevo. La primera validación de un historial FOH grande puede tardar; tras ella las comprobaciones son incrementales. La aplicación conserva el esquema v1.
+
+El DSP FOH reutiliza la fuente y la salida de compresión dentro de cada render, copiando cada rama antes de modificarla; no se alteran ni modelo ni criterios. Se agregan iconos rasterizados 180/192/512 del SVG existente, cacheados con el worker, semántica de progreso y corrección de reflujo/tamaño táctil. La CI tiene pruebas de navegador Chromium/WebKit, además del build y unitarios. WebKit de Linux no equivale a Safari en un iPhone/iPad real.
+
+Pruebas: `npm ci`, `npm run check`, `npm test`, `npm run build`, `python tests/release_smoke.py` con preview y Playwright (opcionalmente `SONAR_BROWSER=webkit`), `node --import tsx scripts/benchmark-history.ts 24` para 288 respuestas FOH únicas. Consultar [VALIDATION.md](VALIDATION.md) para aceptación física. No se considera Sonar 1.0.0 final ni se autoriza merge/despliegue hasta aceptación física del PO.
+
 ## Diseño aprobado — fase 02 (26/12/2026)
 
 - Nombre Sonar; mascota border collie 3D estilizada, expresiva, sin audífonos, con nombre elegible. Evolución por habilidades; nunca enferma por inactividad.

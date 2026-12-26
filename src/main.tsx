@@ -65,7 +65,7 @@ function App(){
   const playStereo:PlayStereo=(scene,variant)=>{if(confirmed&&volume>0)void engine.current?.playStereo(scene,variant);};
   const playSpace:PlaySpace=(scene,variant)=>{if(confirmed&&volume>0)void engine.current?.playSpace(scene,variant);};
   return <div className="shell">
-    <header className="top"><div className="brand"><span className="logo" aria-hidden>∿</span><span>sonar<span className="point">.</span></span></div><span className="version">Sonar · 0.10.0</span></header>
+    <header className="top"><div className="brand"><span className="logo" aria-hidden>∿</span><span>sonar<span className="point">.</span></span></div><span className="version">Sonar · 1.0.0-rc.1</span></header>
     <nav className="app-nav" aria-label="Navegación principal">{([['home','⌂','Inicio'],['academy','◆','Academia'],['lab','∿','Laboratorio'],['challenges','★','Retos'],['profile','●','Perfil']] as [View,string,string][]).map(([v,i,label])=><button key={v} aria-current={view===v?'page':undefined} onClick={()=>switchView(v)}><span aria-hidden>{i}</span>{label}</button>)}</nav>
     <main>
 
@@ -91,7 +91,7 @@ function App(){
       <section className="panel measurements"><h2>Verificación digital</h2><div className="metrics"><div><span>Muestreo real</span><strong>{report.sampleRate?report.sampleRate/1000+' kHz':'—'}</strong></div><div><span>RMS de señal</span><strong>{db(report.metrics?.rms)}</strong></div><div><span>Pico de señal</span><strong>{db(report.metrics?.peak)}</strong></div></div><p className="note">Mediciones calculadas sobre el búfer antes del volumen de salida. No equivalen a SPL ni a sonoridad perceptual.</p></section>
     </>}
     </main>
-    <footer><small>Sonar 0.10.0 · Simulador FOH</small><small role="status">{offline}</small></footer>
+    <footer><small>Sonar 1.0.0-rc.1 · Candidata de validación</small><small role="status">{offline}</small></footer>
   </div>;
 }
 createRoot(document.getElementById('root')!).render(<App/>);
