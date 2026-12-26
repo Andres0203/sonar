@@ -4,7 +4,7 @@
 |---|---|---|
 | B01 | Laboratorio técnico: síntesis determinista, EQ de prueba, A/B, niveles controlados, pruebas 44,1/48 kHz, compilación, prueba Web Audio/offline real | Implementación y Chromium smoke correctos; WebKit/dispositivos pendientes |
 | B02 | Academia de rangos y frecuencias: aprender, escuchar, comparar, responder, feedback de respuesta y progreso local recuperable | Implementado en rama separada; unitarios y Chromium correctos, pendiente validación física |
-| B03 | Identidad Playful Audio, mascota border collie sin audífonos, navegación y flujo responsive accesible | Pendiente |
+| B03 | Identidad Playful Audio, mascota border collie sin audífonos, navegación y flujo responsive accesible | Primera integración funcional; expresiones, diseño final y validación física pendientes |
 | B04 | XP, rangos, monedas, evaluación diagnóstica, aprendizaje adaptativo y retención local; primera versión utilizable | Pendiente |
 | B05 | EQ de boost/cut, frecuencia, Q, filtros e igualación, laboratorio; verificar diferencias perceptuales | Pendiente |
 | B06 | Feedback Hunter sintetizado con corrección de frecuencia/ganancia/Q; no bucle acústico; MVP profesional | Pendiente |
@@ -17,3 +17,7 @@
 Evidencia B01: `npm test` (12 pruebas pasaron), `npm run build` (TypeScript y Vite correctos); Chromium smoke PASS tras corregir fallo de recarga offline; cinco entradas de precaché verificadas en dist; WebKit y dispositivos físicos pendientes; CI configurado, no ejecutado en GitHub. No se considera B01 cerrado.
 
 Evidencia B02: nueve lecciones y 15 pruebas unitarias totales; smoke B02 en Chromium válido (escucha obligatoria, 7/8, recuperación de sesión offline, copia JSON y desbloqueo), build correcto. B01 regresión E2E correcta.
+
+B03: 16 pruebas unitarias totales, build correcto; smoke identidad Chromium correcto con restauración de tema/nombre/mascota offline. Navegación Retos aplazada a funcionalidad real; no se presentan pantallas ficticias.
+
+Regresión del laboratorio B01 y Academia B02: ambos smoke en Chromium pasaron sobre B03.

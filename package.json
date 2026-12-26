@@ -1,7 +1,7 @@
 {
   "name": "sonar",
-  "version": "0.2.0",
-  "description": "Sonar — entrenamiento auditivo · B02",
+  "version": "0.3.0",
+  "description": "Sonar — entrenamiento auditivo · B03",
   "scripts": {
     "dev": "vite --host 0.0.0.0",
     "check": "tsc --noEmit",
@@ -11,6 +11,9 @@
   },
   "type": "module",
   "dependencies": {
+    "@fontsource-variable/inter": "^6.0.0",
+    "@fontsource-variable/jetbrains-mono": "^6.0.0",
+    "@fontsource-variable/plus-jakarta-sans": "^6.0.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },

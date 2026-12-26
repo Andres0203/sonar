@@ -11,6 +11,7 @@ with sync_playwright() as p:
     errors=[]
     page.on('pageerror',lambda e:errors.append(str(e)))
     page.goto('http://127.0.0.1:4173/')
+    page.get_by_role('navigation').get_by_role('button',name='Academia').click()
     expect(page.get_by_role('heading',name='Academia',exact=True)).to_be_visible()
     expect(page.get_by_role('button',name='Tres regiones')).to_be_disabled()
     page.get_by_role('button',name='Graves y agudos').click()
@@ -39,6 +40,7 @@ with sync_playwright() as p:
     page.wait_for_function('navigator.serviceWorker.controller !== null')
     context.set_offline(True)
     page.reload(wait_until='load')
+    page.get_by_role('navigation').get_by_role('button',name='Academia').click()
     expect(page.get_by_role('heading',name='Vamos a afinarlo.')).to_be_visible()
     assert saved(page)['session']['index']==0
     assert len(saved(page)['session']['answers'])==1
@@ -58,6 +60,7 @@ with sync_playwright() as p:
     file=download.value.path()
     assert json.loads(file.read_text())==saved(page)
     page.reload(wait_until='load')
+    page.get_by_role('navigation').get_by_role('button',name='Academia').click()
     expect(page.get_by_role('button',name='Tres regiones')).to_be_enabled()
     page.get_by_label('Importar copia de progreso').set_input_files(str(file))
     expect(page.get_by_role('button',name='Reemplazar con la copia')).to_be_visible()

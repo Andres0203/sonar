@@ -13,7 +13,9 @@ npm run preview
 ```
 Abre la URL local que muestra Vite. El service worker se registra solamente en producción, en HTTPS o localhost. No se ha autorizado el despliegue público.
 
-B01 incluye un laboratorio de comprobación técnica con tono y ruido rosa/blanco, EQ paramétrica de una banda, A/B compensado por RMS, fundidos y control digital. El icono y la interfaz son provisionales; la identidad y mascota definitivas llegarán en B03.
+B01 incluye un laboratorio de comprobación técnica con tono y ruido rosa/blanco, EQ paramétrica de una banda, A/B compensado por RMS, fundidos y control digital. B03 integra la dirección Playful Audio y un border collie original sin audífonos. El logo de onda sigue provisional.
+
+B03 añade Inicio con acceso al entrenamiento y progreso real, navegación Inicio/Academia/Laboratorio/Perfil, mascota original generada para Sonar en WebP transparente, animación ligera respetando movimiento reducido, nombre personalizable y preferencias de tema (sistema/claro/oscuro) guardadas localmente. Tipografías Plus Jakarta Sans, Inter y JetBrains Mono empaquetadas para funcionar sin red. La mascota aún tiene una sola pose; expresiones, evolución y Retos se integrarán junto a funciones reales en bloques posteriores.
 
 B02 agrega Academia: nueve lecciones de rangos y frecuencias exactas, referencias, preguntas aleatorizadas, corrección después de intentar, umbral de dominio del 80 % y desbloqueo progresivo. El 80 % se redondea hacia arriba a aciertos completos. El progreso se guarda al responder y avanzar mediante transacciones IndexedDB; se recupera tras cerrar o recargar, incluidas las respuestas ya corregidas. La ruta permite exportar/importar JSON validado: una restauración reemplaza el estado solo con confirmación explícita. El almacén rechaza escrituras obsoletas de otra ventana. No hay servidor ni cuentas.
 
