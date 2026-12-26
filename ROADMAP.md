@@ -11,7 +11,7 @@
 | B07 | Dinámica: attack, release, threshold, ratio, GR, limitación, expansión, compensación de sonoridad | Implementación candidata; validación física/perceptual pendiente |
 | B08 | Reverb y delay: tipo, decay, pre-delay, mezcla, damping, profundidad | Implementación candidata; validación física/perceptual pendiente |
 | B09 | Estéreo, fase, polaridad y saturación con pruebas DSP | Implementación candidata; validación física/perceptual pendiente |
-| B10 | Simulador FOH: escenarios originales y evaluación de corrección | Pendiente |
+| B10 | Simulador FOH: escenarios originales y evaluación de corrección | Implementación candidata; validación física/perceptual pendiente |
 | B11 | Validación integral, accesibilidad, rendimiento, offline, recuperación y pruebas físicas | Pendiente |
 
 Evidencia B01: `npm test` (12 pruebas pasaron), `npm run build` (TypeScript y Vite correctos); Chromium smoke PASS tras corregir fallo de recarga offline; cinco entradas de precaché verificadas en dist; WebKit y dispositivos físicos pendientes; CI ejecutado correctamente en GitHub. No se considera B01 cerrado.
@@ -36,4 +36,6 @@ B07 (0.7.0): 44/44 pruebas unitarias, build TypeScript/Vite correcto; DSP 44,1/4
 
 B08 (0.8.0): 52/52 pruebas unitarias, build correcto; DSP 44,1/48 kHz (convolución, pre-delay, decay nominal, damping espectral, taps, RMS, pico y determinismo). Ocho bloques smoke Chromium PASS (B08 en tres grupos): nueve modos, escucha completa, diagnóstico, aprendizaje y offline. CI remoto PASS: [B08](https://github.com/Andres0203/sonar/actions/runs/51989668137); pendiente validación física/perceptual y WebKit; sin merge ni despliegue.
 
-B09 (0.9.0): 61/61 pruebas unitarias y build correcto; DSP 44,1/48 kHz, pan, M/S, polaridad, comb, suma mono, saturación, RMS y pico. Nueve bloques smoke Chromium PASS (13 ejecuciones; B08 y B09 en tres grupos cada uno): siete modos, gate A/B, diagnóstico, aprendizaje y offline. Pendiente CI remoto, validación física/perceptual y WebKit; sin merge ni despliegue.
+B09 (0.9.0): 61/61 pruebas unitarias y build correcto; DSP 44,1/48 kHz, pan, M/S, polaridad, comb, suma mono, saturación, RMS y pico. Nueve bloques smoke Chromium PASS (13 ejecuciones; B08 y B09 en tres grupos cada uno): siete modos, gate A/B, diagnóstico, aprendizaje y offline. CI remoto PASS: [B09](https://github.com/Andres0203/sonar/actions/runs/52005119148); pendiente validación física/perceptual y WebKit; sin merge ni despliegue.
+
+B10 (0.10.0): 65/65 pruebas unitarias y build correcto. DSP 44,1/48 kHz, A invariante, límites de pico, suma mono, evaluación PCM (alternativas válidas, rechazo de correcciones insuficientes), seis familias, persistencia y adaptación. Diez bloques smoke Chromium PASS (14 ejecuciones finales, B08/B09 en tres grupos cada uno); B10 comprobado tras corregir espera del guion de prueba. Pendiente CI remoto, validación física/perceptual y WebKit; sin merge ni despliegue.

@@ -62,7 +62,7 @@ function finish(p:Progress,id:string,wrong=false){
  return validate(p);
 }
 test('B06 four lessons cover labels and grade persisted corrections by transfer function',()=>{
- assert.equal(LESSONS.length,43);
+ assert.equal(LESSONS.length,44);
  let p=initialProgress();
  for(const l of FEEDBACK_LESSONS){
   const questions=questionsFor(l);

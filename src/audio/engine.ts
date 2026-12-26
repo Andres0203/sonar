@@ -1,3 +1,4 @@
+import {prepareFoh,type FohScene,type FohAdjustment} from "./foh";
 import {prepareStereo,stereoMetrics,type StereoScene,type StereoPair} from "./stereo";
 import {prepareSpace,type SpaceScene} from './space';
 import {prepareDynamics,type DynamicsScene} from './dynamics';
@@ -68,6 +69,7 @@ export class SonarEngine {
     return this.playPair(rate=>prepareSpace(rate,scene),variant);
   }
   async playStereo(scene:StereoScene,variant:"A"|"B"){return this.playPair(rate=>prepareStereo(rate,scene),variant);}
+  async playFoh(scene:FohScene,adjust:FohAdjustment,variant:"A"|"B",mono=false){return this.playPair(rate=>prepareFoh(rate,scene,adjust,mono),variant);}
   private async playPair(prepare:(rate:number)=>Pair|StereoPair,variant:'A'|'B'){
     const id=++this.generation;
     this.retire();

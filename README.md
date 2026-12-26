@@ -23,7 +23,7 @@ Los rangos se entrenan con tonos dentro de la banda, evitando los extremos de 20
 
 ## B04 — Retos y entrenamiento adaptativo
 
-- XP, nivel cada 250 XP, racha de días de entrenamiento, monedas y rangos por habilidades dominadas. No hay vidas, penalizaciones ni compras reales. Los rangos actuales son provisionales sobre las 43 lecciones implementadas, no una certificación profesional.
+- XP, nivel cada 250 XP, racha de días de entrenamiento, monedas y rangos por habilidades dominadas. No hay vidas, penalizaciones ni compras reales. Los rangos actuales son provisionales sobre las 44 lecciones implementadas, no una certificación profesional.
 - Práctica recomendada según resultados recientes y tiempo desde el último entrenamiento. Cada opción aparece al menos una vez; el resto refuerza los errores observados. Perfil de confusiones a partir del historial detallado reciente.
 - Evaluación diagnóstica opcional por competencia, sin explicaciones ni indicaciones de acierto antes del resultado final. Dominar una habilidad por diagnóstico no marca las anteriores como dominadas; la práctica no desbloquea habilidades.
 - Tres fondos cosméticos canjeables con monedas, persistentes offline. La mascota conserva su pose original y animación de respuesta.
@@ -114,6 +114,18 @@ DSP: PCM de dos canales, duración 2 s, ruido rosa filtrado determinista y tono 
 Aprendizaje, diagnóstico neutral, escucha A/B completa, adaptación por errores y variaciones de señal; panorama, ancho y tipo de distorsión ajustan también separación/drive con dificultad. Progreso v1 compatible, XP, monedas, diseño y mascota conservados. Maestro requiere 43 competencias. Los ejercicios espaciales necesitan salida estéreo funcional: dos altavoces separados o sistema estéreo adecuado; no se puede comprobar automáticamente el ruteo físico ni la percepción. No es un emulador de equipos, ni una medición de fase acústica, ni una herramienta de calibración. Pendiente escucha física y WebKit.
 
 Pruebas: `npm test`, `npm run build`, `CHROMIUM_PATH=/ruta/al/chromium python tests/stereo_smoke.py` con preview. `STEREO_GROUP=0/1/2` divide el smoke.
+
+## B10 — Simulador FOH (0.10.0)
+
+Una competencia integrada (44 totales), 12 escenarios por sesión con seis familias y cobertura garantizada: coloración de EQ, resonancia tonal, compresión excesiva, exceso de delay, polaridad relativa invertida y coloración + delay simultáneos. Cada escena usa ruido filtrado original, envolventes de transitorios y semilla determinista; no emplea música comercial, micrófono, acople acústico, consola ni mezcla multipista reales.
+
+Flujo: escuchar A (problema), elegir diagnóstico, ajustar B (Bell frecuencia/recorte/Q, ratio, envío de delay y polaridad R), comparar A/B completos y evaluar. Modificar el ajuste invalida la escucha de B; cambiar entre monitor estéreo y suma mono invalida las dos escuchas. La referencia A conserva su amplitud al modificar B; no se iguala RMS, y cada canal tiene un límite digital de pico de muestra de 0,2 FS. La monitorización mono reproduce la suma (L+R)/2 sin makeup. Todos los controles están disponibles independientemente del problema, sin indicación de la solución antes de responder.
+
+Evaluación objetiva sobre los búferes completos de 2,4 s a 48 kHz: diagnóstico correcto, reducción del error RMS relativo a la referencia limpia >=5 dB (visualización acotada a 60 dB), residuo <=24 % del RMS de referencia (<=42 % para resonancia) y diferencia de nivel <=1,5 dB absoluta. En resonancia exige además atenuación >=9 dB y recorte vecino <=1,5 dB a media octava. No exige una coincidencia de preset. Para compresión y envío se reemplazan los parámetros de la cadena simulada, no se pretende deshacer procesamiento irreversible a partir de audio grabado. El modelo usa una referencia limpia conocida; los criterios son didácticos, no una prescripción para FOH real.
+
+Retos ofrece evaluación diagnóstica sin pistas, práctica adaptativa por familias y dificultad en amplitud/coloración/mezcla según escena. Los resultados guardan semilla, familia, diagnóstico y ajuste exactos en el progreso v1; la validación recalcula la puntuación con referencia fija de 48 kHz. Se conservan XP, monedas, mascota y diseño; Maestro requiere 44 competencias. No hay mezclador multicanal, grabaciones de instrumentos/voces reales, evaluación de tiempo ni certificación profesional. Validación perceptual, física, WebKit y rendimiento con historial largo pendientes en B11.
+
+Pruebas: `npm test`, `npm run build`, `CHROMIUM_PATH=/ruta/al/chromium python tests/foh_smoke.py` con preview.
 
 ## Diseño aprobado — fase 02 (26/12/2026)
 

@@ -46,7 +46,7 @@ for(const rate of [44100,48000]){
  });
 }
 test('B09 all lessons persist and adapt, reject cross-context contamination',()=>{
- assert.equal(LESSONS.length,43);let p=initialProgress();
+ assert.equal(LESSONS.length,44);let p=initialProgress();
  for(const l of STEREO_LESSONS){
   const qs=questionsFor(l);assert.equal(new Set(qs.map(q=>q.correctId)).size,l.options.length);
   p=begin(p,l.id,'diagnostic');assert.deepEqual(validate(JSON.parse(JSON.stringify(p))),p);
