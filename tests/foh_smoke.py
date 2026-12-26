@@ -1,15 +1,15 @@
 """Production browser: six scenario families and actual correction, monitoring, persistence."""
 import os
-from browser_support import launch, url
+from browser_support import launch, release_origin
 from playwright.sync_api import sync_playwright,expect
 def saved(page):
     return page.evaluate("""() => new Promise((resolve,reject)=>{const r=indexedDB.open('sonar-academy',1);r.onerror=()=>reject(r.error);r.onsuccess=()=>{const db=r.result,tx=db.transaction('progress'),g=tx.objectStore('progress').get('state');g.onsuccess=()=>resolve(g.result);g.onerror=()=>reject(g.error);tx.oncomplete=()=>db.close();};})""")
 labels={'eq':'Coloración de EQ','feedback':'Resonancia tonal','dynamics':'Compresión excesiva','delay':'Exceso de delay','polarity':'Polaridad invertida','combined':'Coloración + delay'}
-with sync_playwright() as p:
+with release_origin() as origin, sync_playwright() as p:
     browser=launch(p)
     context=browser.new_context(viewport={'width':390,'height':844},reduced_motion='reduce')
     page=context.new_page();errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
-    page.goto(url())
+    page.goto(origin.url)
     nav=page.get_by_role('navigation')
     nav.get_by_role('button',name='Academia').click()
     expect(page.get_by_role('heading',name='Simulación FOH',exact=True)).to_be_visible()
@@ -48,11 +48,11 @@ with sync_playwright() as p:
         if i<5:page.get_by_role('button',name='Siguiente').click()
     assert seen==set(labels)
     page.wait_for_function('navigator.serviceWorker.controller !== null')
-    context.set_offline(True);page.reload(wait_until='load');nav.get_by_role('button',name='Academia').click()
+    origin.offline();page.reload(wait_until='load');nav.get_by_role('button',name='Academia').click()
     expect(page.get_by_role('heading',name='Respuesta registrada')).to_be_visible()
     assert saved(page)['session']['answers'][5]['correct']
     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
-    context.set_offline(False)
+    origin.online()
     page.evaluate("""() => new Promise((resolve,reject)=>{const open=indexedDB.open('sonar-academy',1);open.onsuccess=()=>{const db=open.result,tx=db.transaction('progress','readwrite');const ids=['eq','feedback','dynamics','delay','polarity','combined','eq','feedback','dynamics','delay','polarity','combined'];tx.objectStore('progress').put({version:1,results:[],session:{mode:'lesson',lessonId:'foh1',questions:ids.map(id=>({frequency:800,correctId:id,foh:{seed:1,difficulty:0}})),answers:[],index:0,phase:'learn'}},'state');tx.oncomplete=()=>{db.close();resolve()};tx.onerror=()=>reject(tx.error)};open.onerror=()=>reject(open.error)})""")
     page.reload(wait_until='load');nav.get_by_role('button',name='Academia').click()
     expect(page.get_by_role('heading',name='Entrena tu criterio FOH.')).to_be_visible()

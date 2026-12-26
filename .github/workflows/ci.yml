@@ -35,10 +35,6 @@ jobs:
         env:
           SONAR_BROWSER: ${{ matrix.browser }}
         run: |
-          npm run preview -- --host 127.0.0.1 --port 4173 > /tmp/sonar-preview.log 2>&1 &
-          pid=$!
-          trap 'kill "$pid" 2>/dev/null || true' EXIT
-          for i in {1..100}; do curl -fsS http://127.0.0.1:4173/ >/dev/null && break; sleep .2; done
           python tests/browser_smoke.py
           python tests/release_smoke.py
           python tests/foh_smoke.py

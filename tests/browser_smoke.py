@@ -1,15 +1,15 @@
-"""Optional end-to-end smoke; run against npm run preview -- --host 127.0.0.1."""
+"""Release smoke; serves built dist and disconnects its origin during offline checks."""
 import os
-from browser_support import launch, url
+from browser_support import launch, release_origin
 from playwright.sync_api import sync_playwright, expect
 
-with sync_playwright() as p:
+with release_origin() as origin, sync_playwright() as p:
     browser=launch(p)
     context=browser.new_context(viewport={'width':390,'height':844}, reduced_motion='reduce')
     page=context.new_page()
     errors=[]
     page.on('pageerror', lambda e:errors.append(str(e)))
-    page.goto(url())
+    page.goto(origin.url)
     if page.get_by_role('navigation',name='Navegación principal').count(): page.get_by_role('button',name='Laboratorio',exact=True).click()
     expect(page.get_by_role('heading',name='Escucha la diferencia.')).to_be_visible()
     a=page.get_by_role('button',name='A · Original')
@@ -36,7 +36,7 @@ with sync_playwright() as p:
     page.evaluate("navigator.serviceWorker.ready")
     expect(page.locator('body')).to_be_visible()
     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'), 'mobile overflow'
-    context.set_offline(True)
+    page.wait_for_function('navigator.serviceWorker.controller !== null');origin.offline()
     page.reload(wait_until='load')
     if page.get_by_role('navigation',name='Navegación principal').count(): page.get_by_role('button',name='Laboratorio',exact=True).click()
     expect(page.get_by_role('heading',name='Escucha la diferencia.')).to_be_visible()
@@ -45,8 +45,8 @@ with sync_playwright() as p:
     expect(page.locator('.status')).to_have_text('Reproduciendo A')
     expect(page.locator('.status')).to_have_text('En espera',timeout=4000)
     assert not errors,errors
-    context.set_offline(False)
+    origin.online()
     page.set_viewport_size({'width':1024,'height':768})
     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'), 'desktop overflow'
     browser.close()
-    print('Chromium smoke: confirmation gate, A/B, stop, tone, natural end, offline reload and playback, responsive width, no runtime errors: PASS')
+    print('Browser smoke: confirmation gate, A/B, stop, tone, natural end, offline reload and playback, responsive width, no runtime errors: PASS')
