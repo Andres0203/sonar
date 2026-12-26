@@ -10,7 +10,7 @@ export default defineConfig({
       const files = [...Object.keys(bundle), 'manifest.webmanifest', 'icon.svg'];
       // index.html is emitted by Vite later in some versions; always include it.
       if (!files.includes('index.html')) files.push('index.html');
-      const hash = createHash('sha256').update(files.sort().join('|') + 'B01-v1');
+      const hash = createHash('sha256').update(files.sort().join('|') + 'B01-v2');
       for (const path of ['index.html','public/manifest.webmanifest','public/icon.svg']) hash.update(readFileSync(path));
       const revision = hash.digest('hex').slice(0,16);
       this.emitFile({ type:'asset', fileName:'sw.js', source:`
@@ -29,9 +29,9 @@ self.addEventListener('fetch', event => {
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin) return;
   if (event.request.mode === 'navigate' && (url.href === scope || url.href === new URL('index.html',scope).href)) {
-    event.respondWith(caches.open(cacheName).then(cache => cache.match(new URL('index.html',scope).href)).then(hit => hit || fetch(event.request)));
+    event.respondWith(caches.open(cacheName).then(cache => cache.match(new URL('index.html',scope).href, {ignoreVary: true})).then(hit => hit || fetch(event.request)));
   } else if (urls.includes(url.href)) {
-    event.respondWith(caches.open(cacheName).then(cache => cache.match(event.request)).then(hit => hit || fetch(event.request)));
+    event.respondWith(caches.open(cacheName).then(cache => cache.match(url.href, {ignoreVary: true})).then(hit => hit || fetch(event.request)));
   }
 });
 ` });
