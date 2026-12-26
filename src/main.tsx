@@ -3,10 +3,12 @@ import {createRoot} from 'react-dom/client';
 import {SonarEngine,INITIAL_VOLUME,MAX_VOLUME,type EngineReport} from './audio/engine';
 import {dbfs,FREQUENCIES,DEFAULT_SEED,type Signal} from './audio/dsp';
 import './style.css';
+import {Academy} from './academy/Academy';
 
 const db=(v?:number)=>v===undefined?'—':v===0?'−∞':dbfs(v).toFixed(1)+' dBFS';
 const hz=(v:number)=>v>=1000?(v/1000).toLocaleString('es-CO')+' kHz':v+' Hz';
 function App(){
+  const [view,setView]=useState<'academy'|'lab'>('academy');
   const [report,setReport]=useState<EngineReport>({status:'idle'});
   const [kind,setKind]=useState<Signal>('pink');
   const [frequency,setFrequency]=useState(800);
@@ -39,12 +41,15 @@ function App(){
     void engine.current?.play({kind,frequency,seconds:1.5,seed:DEFAULT_SEED},kind==='tone'?undefined:{frequency,gainDb:gain,q},variant);
   };
   const playing=report.status==='playing';
+  const switchView=(value:'academy'|'lab')=>{engine.current?.stop();setView(value);};
+  const playTone=(frequency:number)=>{if(confirmed&&volume>0)void engine.current?.play({kind:'tone',frequency,seconds:1.5,seed:DEFAULT_SEED},undefined,'A');};
   return <div className="shell">
-    <header className="top"><div className="brand"><span className="logo" aria-hidden>∿</span><span>sonar<span className="point">.</span></span></div><span className="version">Laboratorio · B01</span></header>
+    <header className="top"><div className="brand"><span className="logo" aria-hidden>∿</span><span>sonar<span className="point">.</span></span></div><span className="version">Sonar · 0.2.0</span></header>
+    <nav className="app-nav" aria-label="Navegación principal"><button aria-current={view==='academy'?'page':undefined} onClick={()=>switchView('academy')}>Academia</button><button aria-current={view==='lab'?'page':undefined} onClick={()=>switchView('lab')}>Laboratorio</button></nav>
     <main>
-      <div className="intro"><div><div className="eyebrow">MOTOR DE AUDIO</div><h1>Escucha la diferencia.</h1><p>Generador de señales y comparación A/B para comprobar el motor antes de entrenar.</p></div><div className="rings" aria-hidden><i></i><i></i><i></i><span>∿</span></div></div>
+
       <section className="panel safety"><div><h2>Antes de escuchar</h2><p>Baja el volumen del dispositivo y ajústalo poco a poco a un nivel cómodo. El nivel digital no mide el SPL real de tus auriculares o altavoces.</p></div><label className="check"><input type="checkbox" checked={confirmed} onChange={e=>{engine.current?.stop();setConfirmed(e.target.checked);}}/> Ya ajusté el volumen del dispositivo.</label></section>
-      <div className="workbench">
+      <div hidden={view!=='academy'}><div className="global-audio"><label className="range"><span>Nivel digital <output>{Math.round(volume/MAX_VOLUME*100)}%</output></span><input type="range" min="0" max={MAX_VOLUME} step=".01" value={volume} onChange={e=>{const v=Number(e.target.value);setVolume(v);engine.current?.setVolume(v);}}/></label><button className="plain-button" onClick={()=>engine.current?.stop()} disabled={report.status==='idle'}>■ Detener</button></div><Academy active={view==='academy'} report={report} canPlay={confirmed&&volume>0} playTone={playTone} stop={()=>engine.current?.stop()}/></div>{view==='lab'&&<><div className="intro"><div><div className="eyebrow">MOTOR DE AUDIO</div><h1>Escucha la diferencia.</h1><p>Generador de señales y comparación A/B para comprobar el motor antes de entrenar.</p></div><div className="rings" aria-hidden><i></i><i></i><i></i><span>∿</span></div></div><div className="workbench">
         <section className="panel source"><h2>Fuente sonora</h2>
           <div className="segmented" aria-label="Tipo de señal">{([['tone','Tono'],['pink','Ruido rosa'],['white','Ruido blanco']] as const).map(([value,label])=><button type="button" key={value} aria-pressed={kind===value} onClick={()=>change(()=>setKind(value))}>{label}</button>)}</div>
           <label className="field"><span>{kind==='tone'?'Frecuencia del tono':'Frecuencia central de EQ'}</span><select value={frequency} onChange={e=>change(()=>setFrequency(Number(e.target.value)))}>{FREQUENCIES.map(f=><option key={f} value={f}>{hz(f)}</option>)}</select></label>
@@ -61,8 +66,9 @@ function App(){
         </section>
       </div>
       <section className="panel measurements"><h2>Verificación digital</h2><div className="metrics"><div><span>Muestreo real</span><strong>{report.sampleRate?report.sampleRate/1000+' kHz':'—'}</strong></div><div><span>RMS de señal</span><strong>{db(report.metrics?.rms)}</strong></div><div><span>Pico de señal</span><strong>{db(report.metrics?.peak)}</strong></div></div><p className="note">Mediciones calculadas sobre el búfer antes del volumen de salida. No equivalen a SPL ni a sonoridad perceptual.</p></section>
+    </>}
     </main>
-    <footer><small>Sonar 0.1.0 · Base técnica</small><small role="status">{offline}</small></footer>
+    <footer><small>Sonar 0.2.0 · Academia y laboratorio</small><small role="status">{offline}</small></footer>
   </div>;
 }
 createRoot(document.getElementById('root')!).render(<App/>);

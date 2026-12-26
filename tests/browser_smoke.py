@@ -9,6 +9,7 @@ with sync_playwright() as p:
     errors=[]
     page.on('pageerror', lambda e:errors.append(str(e)))
     page.goto('http://127.0.0.1:4173/')
+    if page.get_by_role('navigation',name='Navegación principal').count(): page.get_by_role('button',name='Laboratorio',exact=True).click()
     expect(page.get_by_role('heading',name='Escucha la diferencia.')).to_be_visible()
     a=page.get_by_role('button',name='A · Original')
     b=page.get_by_role('button',name='B · EQ')
@@ -36,6 +37,7 @@ with sync_playwright() as p:
     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'), 'mobile overflow'
     context.set_offline(True)
     page.reload(wait_until='load')
+    if page.get_by_role('navigation',name='Navegación principal').count(): page.get_by_role('button',name='Laboratorio',exact=True).click()
     expect(page.get_by_role('heading',name='Escucha la diferencia.')).to_be_visible()
     page.get_by_role('checkbox').check()
     page.get_by_role('button',name='A · Original').click()

@@ -1,7 +1,7 @@
 {
   "name": "sonar",
-  "version": "0.1.0",
-  "description": "Sonar — entrenamiento auditivo · B01",
+  "version": "0.2.0",
+  "description": "Sonar — entrenamiento auditivo · B02",
   "scripts": {
     "dev": "vite --host 0.0.0.0",
     "check": "tsc --noEmit",

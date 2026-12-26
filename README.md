@@ -13,7 +13,11 @@ npm run preview
 ```
 Abre la URL local que muestra Vite. El service worker se registra solamente en producción, en HTTPS o localhost. No se ha autorizado el despliegue público.
 
-B01 incluye un laboratorio de comprobación técnica con tono y ruido rosa/blanco, EQ paramétrica de una banda, A/B compensado por RMS, fundidos y control digital. El icono y la interfaz son provisionales; no equivale a una academia ni a la mascota final.
+B01 incluye un laboratorio de comprobación técnica con tono y ruido rosa/blanco, EQ paramétrica de una banda, A/B compensado por RMS, fundidos y control digital. El icono y la interfaz son provisionales; la identidad y mascota definitivas llegarán en B03.
+
+B02 agrega Academia: nueve lecciones de rangos y frecuencias exactas, referencias, preguntas aleatorizadas, corrección después de intentar, umbral de dominio del 80 % y desbloqueo progresivo. El 80 % se redondea hacia arriba a aciertos completos. El progreso se guarda al responder y avanzar mediante transacciones IndexedDB; se recupera tras cerrar o recargar, incluidas las respuestas ya corregidas. La ruta permite exportar/importar JSON validado: una restauración reemplaza el estado solo con confirmación explícita. El almacén rechaza escrituras obsoletas de otra ventana. No hay servidor ni cuentas.
+
+Los rangos se entrenan con tonos dentro de la banda, evitando los extremos de 20 Hz y 20 kHz y límites ambiguos (35–10.000 Hz); la tabla pedagógica conserva límites nominales. Los niveles exactos cubren anclas, octavas y tercios seleccionados 63–8.000 Hz. No es una prueba audiométrica y el resultado depende del equipo, entorno y audición. Esta primera academia utiliza solo tonos puros; ejercicios sobre material musical, ruido filtrado y diagnóstico se incorporan en bloques posteriores.
 
 ## Diseño aprobado — fase 02 (26/12/2026)
 
@@ -27,7 +31,7 @@ B01 incluye un laboratorio de comprobación técnica con tono y ruido rosa/blanc
 
 ## Arquitectura
 
-React + TypeScript + Vite. UI separada del motor de ejercicios, motor DSP, progresión y adaptación. IndexedDB para historial y progreso desde B02/B04; exportación/recuperación cuando existan datos de usuario. Service worker con caché versionada, limitada a la propia aplicación. Despliegue futuro en GitHub Pages, previa autorización.
+React + TypeScript + Vite. UI separada del motor de ejercicios, motor DSP, progresión y adaptación. IndexedDB para historial y progreso de Academia desde B02 (esquema v1 y respaldo JSON); adaptación desde B04. Service worker con caché versionada, limitada a la propia aplicación. Despliegue futuro en GitHub Pages, previa autorización.
 
 B01 usa síntesis PCM determinista y EQ biquad RBJ fuera del grafo en tiempo real; Web Audio API reproduce el búfer. AudioWorklet se reserva para procesamiento interactivo o no lineal que lo necesite (evita complejidad prematura). No se ha integrado código de Spectra: se aplicó la experiencia arquitectónica, sin asumir compatibilidad no revisada. No se usan muestras externas.
 
@@ -42,5 +46,17 @@ B01 usa síntesis PCM determinista y EQ biquad RBJ fuera del grafo en tiempo rea
 ## Pruebas físicas B01 pendientes
 
 En iPhone, iPad y Mac: comprobar arranque silencioso; volumen bajo; A/B de ruido y tono a 125/800/1000 Hz; comparar 0 y +6 dB; cambios rápidos A/B y stop sin chasquidos o picos; ocultar y reabrir (sin reinicio espontáneo); verificar frecuencia y nivel con interfaz o analizador externo si disponible; instalar PWA, cerrar y reabrir offline. Probar consola de depuración y reanudar después de interrupción de audio. Si algo falla, detener y corregir B01 antes de desarrollar la academia.
+
+## Pruebas B02
+
+```sh
+npm test
+npm run build
+# Con Chromium y Playwright Python instalados, en otra terminal tras iniciar preview:
+CHROMIUM_PATH=/ruta/al/chromium python tests/browser_smoke.py
+CHROMIUM_PATH=/ruta/al/chromium python tests/academy_smoke.py
+```
+
+Los scripts de navegador prueban el build en http://127.0.0.1:4173 (iniciar preview en ese puerto). La prueba B02 usa datos locales de prueba, introduce un error intencional, recarga en offline, recupera el progreso, verifica desbloqueo al superar 7/8 y exporta/importa copia de seguridad. Pruebas físicas de iOS/macOS y WebKit aún pendientes. B02 no se considera certificado para uso auditivo hasta esa validación.
 
 Ver [STATUS.md](STATUS.md) y [ROADMAP.md](ROADMAP.md).
