@@ -4,6 +4,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 export default defineConfig({
   base: './',
+  define: {__SONAR_VERSION__:JSON.stringify(JSON.parse(readFileSync('package.json','utf8')).version)},
   plugins: [react(), {
     name: 'sonar-offline-shell',
     generateBundle(_, bundle) {

@@ -27,3 +27,6 @@
 | D023 | B10 evaluación por error PCM relativo al objetivo limpio a 48 kHz (>=5 dB mejora, <=24% residual o <=42% resonancia, diferencia RMS <=1,5 dB y protección vecina para resonancia). Diagnóstico correcto requerido. Maestro exige 44 competencias | Criterios pedagógicos ajustables, no certificación profesional |
 | D024 | B11 validación de historial v1 en Worker, cache incremental no persistente de resultados idénticos; validación de estructura y nuevos resultados; restauración explícita, control de concurrencia; iconos PWA raster del SVG existente y accesibilidad de reflujo | Candidata; validación física pendiente |
 | D025 | Versión 1.0.0-rc.1, no final: CI de navegador Chromium/WebKit y protocolo F01–F15; sin merge ni despliegue hasta aceptación del PO | Condición de cierre ADF-Lite / DSP Standard |
+
+| D026 | RC2: dos mascotas basadas en referencia del PO, sin audífonos; nombres editables independientes, preferencias v1 compatibles. Audífonos estéreo recomendados para entrenar, altavoces estéreo válidos. | Autorizado por el PO |
+| D027 | Destino de 1.0.0 estable: GitHub Pages; flujo manual en main tras aceptación física. RC se mantiene privada, sin publicación pública automática. | Autorizado por el PO; aceptación física pendiente |

@@ -14,8 +14,9 @@ import type {PlayFeedback} from './academy/FeedbackExercise';
 import type {PlayEQ} from './academy/EQExercise';
 import {Academy} from './academy/Academy';
 import {Home,Profile,type View} from './identity/Home';
-import {readIdentity,validateIdentity,writeIdentity,type Identity} from './identity/settings';
+import {readIdentity,validateIdentity,writeIdentity,mascotLabel,type Identity} from './identity/settings';
 
+declare const __SONAR_VERSION__:string;
 const db=(v?:number)=>v===undefined?'—':v===0?'−∞':dbfs(v).toFixed(1)+' dBFS';
 const hz=(v:number)=>v>=1000?(v/1000).toLocaleString('es-CO')+' kHz':v+' Hz';
 function App(){
@@ -65,14 +66,14 @@ function App(){
   const playStereo:PlayStereo=(scene,variant)=>{if(confirmed&&volume>0)void engine.current?.playStereo(scene,variant);};
   const playSpace:PlaySpace=(scene,variant)=>{if(confirmed&&volume>0)void engine.current?.playSpace(scene,variant);};
   return <div className="shell">
-    <header className="top"><div className="brand"><span className="logo" aria-hidden>∿</span><span>sonar<span className="point">.</span></span></div><span className="version">Sonar · 1.0.0-rc.1</span></header>
+    <header className="top"><div className="brand"><span className="logo" aria-hidden>∿</span><span>sonar<span className="point">.</span></span></div><span className="version">Sonar · {__SONAR_VERSION__}</span></header>
     <nav className="app-nav" aria-label="Navegación principal">{([['home','⌂','Inicio'],['academy','◆','Academia'],['lab','∿','Laboratorio'],['challenges','★','Retos'],['profile','●','Perfil']] as [View,string,string][]).map(([v,i,label])=><button key={v} aria-current={view===v?'page':undefined} onClick={()=>switchView(v)}><span aria-hidden>{i}</span>{label}</button>)}</nav>
     <main>
 
       {view==='home'&&<Home identity={identity} active={view==='home'} navigate={switchView}/>}
       {view==='profile'&&<Profile identity={identity} onSave={saveIdentity}/>}
-      <section hidden={view!=='academy'&&view!=='challenges'&&view!=='lab'} className="panel safety"><div><h2>Antes de escuchar</h2><p>Baja el volumen del dispositivo y ajústalo poco a poco a un nivel cómodo. El nivel digital no mide el SPL real de tus auriculares o altavoces.</p></div><label className="check"><input type="checkbox" checked={confirmed} onChange={e=>{engine.current?.stop();setConfirmed(e.target.checked);}}/> Ya ajusté el volumen del dispositivo.</label></section>
-      <div hidden={view!=='academy'&&view!=='challenges'}><div className="global-audio"><label className="range"><span>Nivel digital <output>{Math.round(volume/MAX_VOLUME*100)}%</output></span><input type="range" min="0" max={MAX_VOLUME} step=".01" value={volume} onChange={e=>{const v=Number(e.target.value);setVolume(v);engine.current?.setVolume(v);}}/></label><button className="plain-button" onClick={()=>engine.current?.stop()} disabled={report.status==='idle'}>■ Detener</button></div><Academy active={view==='academy'||view==='challenges'} challenges={view==='challenges'} mascotName={identity.name} report={report} canPlay={confirmed&&volume>0} playTone={playTone} playEQ={playEQ} playFeedback={playFeedback} playDynamics={playDynamics} playSpace={playSpace} playStereo={playStereo} playFoh={playFoh} stop={()=>engine.current?.stop()}/></div>{view==='lab'&&<><div className="intro"><div><div className="eyebrow">MOTOR DE AUDIO</div><h1>Escucha la diferencia.</h1><p>Generador de señales y comparación A/B para comprobar el motor antes de entrenar.</p></div><div className="rings" aria-hidden><i></i><i></i><i></i><span>∿</span></div></div><div className="workbench">
+      <section hidden={view!=='academy'&&view!=='challenges'&&view!=='lab'} className="panel safety"><div><h2>Antes de escuchar</h2><p>Te recomendamos audífonos estéreo para distinguir los cambios con claridad. Empieza con el volumen bajo y súbelo solo hasta un nivel cómodo; detente si hay molestia. También puedes usar altavoces estéreo. El nivel digital no mide el SPL real.</p></div><label className="check"><input type="checkbox" checked={confirmed} onChange={e=>{engine.current?.stop();setConfirmed(e.target.checked);}}/> Ya ajusté el volumen del dispositivo.</label></section>
+      <div hidden={view!=='academy'&&view!=='challenges'}><div className="global-audio"><label className="range"><span>Nivel digital <output>{Math.round(volume/MAX_VOLUME*100)}%</output></span><input type="range" min="0" max={MAX_VOLUME} step=".01" value={volume} onChange={e=>{const v=Number(e.target.value);setVolume(v);engine.current?.setVolume(v);}}/></label><button className="plain-button" onClick={()=>engine.current?.stop()} disabled={report.status==='idle'}>■ Detener</button></div><Academy active={view==='academy'||view==='challenges'} challenges={view==='challenges'} mascotName={mascotLabel(identity)} report={report} canPlay={confirmed&&volume>0} playTone={playTone} playEQ={playEQ} playFeedback={playFeedback} playDynamics={playDynamics} playSpace={playSpace} playStereo={playStereo} playFoh={playFoh} stop={()=>engine.current?.stop()}/></div>{view==='lab'&&<><div className="intro"><div><div className="eyebrow">MOTOR DE AUDIO</div><h1>Escucha la diferencia.</h1><p>Generador de señales y comparación A/B para comprobar el motor antes de entrenar.</p></div><div className="rings" aria-hidden><i></i><i></i><i></i><span>∿</span></div></div><div className="workbench">
         <section className="panel source"><h2>Fuente sonora</h2>
           <div className="segmented" aria-label="Tipo de señal">{([['tone','Tono'],['pink','Ruido rosa'],['white','Ruido blanco']] as const).map(([value,label])=><button type="button" key={value} aria-pressed={kind===value} onClick={()=>change(()=>setKind(value))}>{label}</button>)}</div>
           <label className="field"><span>{kind==='tone'?'Frecuencia del tono':'Frecuencia central de EQ'}</span><select value={frequency} onChange={e=>change(()=>setFrequency(Number(e.target.value)))}>{FREQUENCIES.map(f=><option key={f} value={f}>{hz(f)}</option>)}</select></label>
@@ -91,7 +92,7 @@ function App(){
       <section className="panel measurements"><h2>Verificación digital</h2><div className="metrics"><div><span>Muestreo real</span><strong>{report.sampleRate?report.sampleRate/1000+' kHz':'—'}</strong></div><div><span>RMS de señal</span><strong>{db(report.metrics?.rms)}</strong></div><div><span>Pico de señal</span><strong>{db(report.metrics?.peak)}</strong></div></div><p className="note">Mediciones calculadas sobre el búfer antes del volumen de salida. No equivalen a SPL ni a sonoridad perceptual.</p></section>
     </>}
     </main>
-    <footer><small>Sonar 1.0.0-rc.1 · Candidata de validación</small><small role="status">{offline}</small></footer>
+    <footer><small>Sonar {__SONAR_VERSION__}{__SONAR_VERSION__.includes('-')?' · Candidata de validación':''}</small><small role="status">{offline}</small></footer>
   </div>;
 }
 createRoot(document.getElementById('root')!).render(<App/>);

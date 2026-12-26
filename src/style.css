@@ -47,3 +47,6 @@
 .workbench>.panel,.safety>*{min-width:0}
 .signal i{min-width:0;flex-shrink:1}
 @media(max-width:680px){.workbench,.safety{grid-template-columns:minmax(0,1fr)}.signal{gap:2px}.play-buttons button{min-width:0;overflow-wrap:anywhere}}
+
+/* Dúo Sonar: la imagen cuadrada conserva ambas caras en tarjetas y feedback. */
+.mascot-name{overflow-wrap:anywhere}.listening-tip h2{margin-bottom:6px}.listening-tip p{line-height:1.5}.feedback-mascot{width:96px}.feedback-mascot .mascot img{max-width:96px}

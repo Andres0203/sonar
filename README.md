@@ -111,7 +111,7 @@ Siete competencias nuevas, 43 en total:
 
 DSP: PCM de dos canales, duración 2 s, ruido rosa filtrado determinista y tono de prueba no musical modulado en amplitud. La distorsión usa síntesis y waveshaping a 4x y filtro FIR antes de decimar, que reduce aliasing (no garantiza eliminación). Resto de ejercicios iguala RMS conjunto de los canales (no cada canal), con fundidos y reducción común para pico de muestra <=0,2 FS por canal. Se conserva el motor de reproducción única y su límite de volumen; no son mediciones de SPL ni LUFS. B01–B08 conservan búfer mono.
 
-Aprendizaje, diagnóstico neutral, escucha A/B completa, adaptación por errores y variaciones de señal; panorama, ancho y tipo de distorsión ajustan también separación/drive con dificultad. Progreso v1 compatible, XP, monedas, diseño y mascota conservados. Maestro requiere 43 competencias. Los ejercicios espaciales necesitan salida estéreo funcional: dos altavoces separados o sistema estéreo adecuado; no se puede comprobar automáticamente el ruteo físico ni la percepción. No es un emulador de equipos, ni una medición de fase acústica, ni una herramienta de calibración. Pendiente escucha física y WebKit.
+Aprendizaje, diagnóstico neutral, escucha A/B completa, adaptación por errores y variaciones de señal; panorama, ancho y tipo de distorsión ajustan también separación/drive con dificultad. Progreso v1 compatible, XP, monedas, diseño y mascota conservados. Maestro requiere 43 competencias. Los ejercicios espaciales necesitan salida estéreo funcional: audífonos estéreo recomendados o dos altavoces separados; no se puede comprobar automáticamente el ruteo físico ni la percepción. No es un emulador de equipos, ni una medición de fase acústica, ni una herramienta de calibración. Pendiente escucha física y WebKit.
 
 Pruebas: `npm test`, `npm run build`, `CHROMIUM_PATH=/ruta/al/chromium python tests/stereo_smoke.py` con preview. `STEREO_GROUP=0/1/2` divide el smoke.
 
@@ -137,7 +137,7 @@ Pruebas: `npm ci`, `npm run check`, `npm test`, `npm run build`, `python tests/r
 
 ## Diseño aprobado — fase 02 (26/12/2026)
 
-- Nombre Sonar; mascota border collie 3D estilizada, expresiva, sin audífonos, con nombre elegible. Evolución por habilidades; nunca enferma por inactividad.
+- Nombre Sonar; originalmente una mascota border collie 3D estilizada, expresiva, sin audífonos. RC2 adopta dos mascotas basadas en las perritas del PO, con nombres independientes. Evolución por habilidades; nunca enferma por inactividad.
 - Playful Audio, híbrido profesional/gamificado: coral #FF7849, ámbar #FFD166, menta #36C9A3, violeta #7775E7 y grafito #19232F. Tipografías propuestas Plus Jakarta Sans, Inter y JetBrains Mono; claro/oscuro, accesible, movimiento reducido, controles táctiles. Fuente local de sistema en B01 para no depender de red. B03 entrega identidad y mascota definitivas.
 - Navegación: Inicio, Academia, Laboratorio, Retos, Perfil. La lección muestra reproducción, progreso, respuestas y explicación después del intento, sin RTA que revele la respuesta.
 - Progresión por habilidades y evaluación inicial opcional. Aprender → escuchar → comparar → identificar → dominar. XP (experiencia), monedas (cosmética) y maestría (resultado) son independientes; no hay vidas ni castigos por inactividad. Rangos aprendiz, explorador, técnico, ingeniero, especialista, maestro.
@@ -176,3 +176,10 @@ CHROMIUM_PATH=/ruta/al/chromium python tests/academy_smoke.py
 Los scripts de navegador prueban el build en http://127.0.0.1:4173 (iniciar preview en ese puerto). La prueba B02 usa datos locales de prueba, introduce un error intencional, recarga en offline, recupera el progreso, verifica desbloqueo al superar 7/8 y exporta/importa copia de seguridad. Pruebas físicas de iOS/macOS y WebKit aún pendientes. B02 no se considera certificado para uso auditivo hasta esa validación.
 
 Ver [STATUS.md](STATUS.md) y [ROADMAP.md](ROADMAP.md).
+
+
+## RC2 — identidad y preparación de GitHub Pages
+
+Las dos border collies de la referencia del PO se representan mediante una ilustración original transparente, sin audífonos, con nombres independientes y compatibilidad con las preferencias v1. No se incluye la fotografía original en el repositorio. Para el entrenamiento se recomiendan audífonos estéreo a nivel cómodo, no obligatorio; altavoces estéreo adecuados son una alternativa. El DSP, las 44 competencias y la economía se conservan.
+
+La versión final se publicará en GitHub Pages, no en el Site privado. El flujo `pages.yml` es manual, exige `main`, versión estable sin sufijo y confirmación de aceptación física F01–F15; configurar Settings → Pages → Source → GitHub Actions tras aprobación y verificar el URL devuelto. La CI verifica también el prefijo `/sonar/`. No se activa publicación automática de RC. GitHub Pages en este repositorio público será accesible públicamente; el progreso local no se traslada de origen automáticamente, exportar/importar su copia validada desde Academia.

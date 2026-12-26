@@ -21,6 +21,7 @@ from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 from pathlib import Path
 from threading import Thread
 from socket import create_connection
+from tempfile import TemporaryDirectory
 
 class NoStoreHandler(SimpleHTTPRequestHandler):
     def end_headers(self):
@@ -33,16 +34,23 @@ class ReleaseOrigin:
     def __init__(self):
         self.port=0
         self.server=None
+        self.subpath=os.getenv('SONAR_TEST_SUBPATH','')
+        self.directory=Path(__file__).resolve().parents[1]/'dist'
+        assert (self.directory/'index.html').is_file(), 'Build dist first'
+        self.temp=None
+        if self.subpath:
+            assert self.subpath=='sonar', 'Only the Sonar Pages prefix is supported'
+            self.temp=TemporaryDirectory()
+            (Path(self.temp.name)/self.subpath).symlink_to(self.directory,target_is_directory=True)
+            self.directory=Path(self.temp.name)
         self.online()
     @property
     def url(self):
-        return f'http://127.0.0.1:{self.port}/'
+        return f'http://127.0.0.1:{self.port}/'+(self.subpath+'/' if self.subpath else '')
     def online(self):
         if self.server is not None:
             return
-        directory=Path(__file__).resolve().parents[1]/'dist'
-        assert (directory/'index.html').is_file(), 'Build dist first'
-        self.server=ThreadingHTTPServer(('127.0.0.1',self.port),partial(NoStoreHandler,directory=str(directory)))
+        self.server=ThreadingHTTPServer(('127.0.0.1',self.port),partial(NoStoreHandler,directory=str(self.directory)))
         self.port=self.server.server_port
         self.thread=Thread(target=self.server.serve_forever,daemon=True)
         self.thread.start()
@@ -65,3 +73,4 @@ def release_origin():
         yield origin
     finally:
         origin.offline()
+        if origin.temp:origin.temp.cleanup()

@@ -1,12 +1,12 @@
 # Sonar — B11: protocolo de aceptación física
 
-Candidata 1.0.0-rc.1. No es una versión final ni un certificado de aptitud auditiva. No fusionar ni desplegar sin autorización explícita del PO.
+Candidata 1.0.0-rc.2. No es una versión final ni un certificado de aptitud auditiva. No fusionar ni desplegar sin autorización explícita del PO.
 
 ## Antes de escuchar
 
 - Usar un volumen inicial bajo y ajustarlo gradualmente a un nivel cómodo. Los límites de muestras digitales no garantizan SPL seguro; no calibrar con el oído ni con exposiciones fuertes. Detener inmediatamente si aparece molestia.
 - No medir o provocar acoples reales: Feedback Hunter produce señales sintéticas; Sonar no usa el micrófono.
-- Utilizar una salida estéreo funcional para panorama, ancho y polaridad (dos altavoces separados en posición razonable, o sistema estéreo adecuado). El usuario puede probar con el altavoz incorporado para las modalidades no espaciales. Una salida mono y limitaciones de reproducción de graves/agudos invalidan la evaluación de esas competencias, no al usuario.
+- Se recomiendan audífonos estéreo a volumen bajo y cómodo para el entrenamiento; son preferibles para identificar cambios sutiles en condiciones controladas. Para panorama, ancho y polaridad usar audífonos estéreo o dos altavoces separados en posición razonable. El usuario puede probar con el altavoz incorporado para las modalidades no espaciales. Una salida mono y limitaciones de reproducción de graves/agudos invalidan la evaluación de esas competencias, no al usuario.
 - Para cada equipo anotar modelo, sistema operativo, navegador/versión, forma de salida, orientación, resultado y observaciones. Prueba física requerida en iPhone, iPad y Mac, tanto Safari como PWA instalada donde proceda.
 
 ## Matriz de comprobación
@@ -22,7 +22,7 @@ Candidata 1.0.0-rc.1. No es una versión final ni un certificado de aptitud audi
 | F07 | Reverb/delay: tipo, decay, pre-delay, damping, wet/dry, tiempo, feedback | Cola completa; diferencias reconocibles; sin cortes ni saltos |
 | F08 | Estéreo: panorama, ancho, polaridad, peine, mono, distorsión | Estéreo funcional; pérdida de energía al sumar mono; sin compensación que oculte la cancelación |
 | F09 | Simulador FOH, seis familias | Se entiende el problema, se puede corregir; A conserva nivel, B refleja ajuste; diagnóstico neutral entre preguntas |
-| F10 | Academia, retos, recompensas y mascota | Avance real del 80%, práctica no altera maestría, monedas/XP siguen reglas |
+| F10 | Academia, retos, recompensas y mascota | Avance real del 80%, práctica no altera maestría, monedas/XP siguen reglas; ambas mascotas visibles y nombres personalizables |
 | F11 | Completar una respuesta, cerrar, reabrir, modo avión | Recuperación de respuesta y sesión; audio y assets disponibles offline después de precache |
 | F12 | Exportar respaldo, importar copia inválida y válida (con datos de prueba) | Inválida rechazada; válida reemplaza solo tras confirmación; no perder historial sin copia |
 | F13 | VoiceOver y teclado, temas, orientación y zoom de página | Etiquetas comprensibles, foco visible, botones alcanzables, sin desplazamiento horizontal indebido; verificar lector real |

@@ -1,5 +1,6 @@
 """B11: release candidate install assets, async validation, offline, stale windows and reflow."""
 import json
+from pathlib import Path
 from browser_support import launch, release_origin
 from playwright.sync_api import sync_playwright, expect
 
@@ -12,9 +13,10 @@ with release_origin() as origin, sync_playwright() as p:
     # init script must execute immediately, not merely evaluate an arrow.
     ctx.add_init_script("""window.workerCount=0; {const W=window.Worker;if(W)window.Worker=class extends W{constructor(...a){super(...a);window.workerCount++}};}""")
     page=ctx.new_page();page.on('pageerror',lambda e:errors.append(str(e)))
-    page.goto(origin.url);expect(page.get_by_text('Sonar · 1.0.0-rc.1',exact=True)).to_be_visible()
+    page.goto(origin.url);expect(page.get_by_text('Sonar · '+json.loads((Path(__file__).resolve().parents[1]/'package.json').read_text())['version'],exact=True)).to_be_visible()
     page.wait_for_function('navigator.serviceWorker.controller !== null')
     assets=page.evaluate("""async()=>{const keys=await caches.keys();const cache=await caches.open(keys.find(k=>k.startsWith('sonar:')));return (await cache.keys()).map(r=>new URL(r.url).pathname)}""")
+    assert any('mascot-' in a for a in assets),assets
     for s in ['icon-180.png','icon-192.png','icon-512.png','manifest.webmanifest','index.html']:assert any(a.endswith(s) for a in assets),assets
     assert any('validation.worker-' in a for a in assets)
     assert page.evaluate('window.workerCount')>=1
