@@ -68,7 +68,7 @@ with release_origin() as origin,sync_playwright() as p:
         page.set_viewport_size({'width':width,'height':844})
         for source in ['voice-m','electric','import','drums']:
             page.get_by_label('Fuente de práctica').select_option(source)
-            assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'),(width,source,page.evaluate("Array.from(document.querySelectorAll('body *')).filter(e=>e.getBoundingClientRect().right>innerWidth+1).map(e=>[e.tagName,e.className,e.getBoundingClientRect().right]).slice(0,12)"))
+            assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'),(width,source,page.evaluate("({width:innerWidth,scroll:document.documentElement.scrollWidth,overflow:Array.from(document.querySelectorAll('body *')).filter(e=>e.getBoundingClientRect().right>innerWidth+.1||e.clientWidth>0&&e.scrollWidth>e.clientWidth+1).map(e=>[e.tagName,e.className,e.getBoundingClientRect().right,e.scrollWidth,e.clientWidth]).slice(0,25)})"))
     assert not errors,errors
     browser.close()
     print('1.1 smoke PASS: independent purchase/equip, claim once, real A/B PCM, local import, offline restore')

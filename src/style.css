@@ -125,3 +125,8 @@
 .recording-practice .field,.mix-lab .field{min-width:0}
 .recording-practice .field select,.mix-lab .field select,.mix-lab .field input{width:100%;min-width:0;max-width:100%}
 .recording-practice .section-line,.mix-lab .section-line{flex-wrap:wrap}
+/* Native selects can paint overflowing option text without enlarging their DOM
+   rectangle on WebKit. Clip that paint at the field and keep controls visible. */
+.recording-practice,.mix-lab{overflow-x:clip;overflow-wrap:anywhere}
+.recording-practice .field,.mix-lab .field{overflow-x:clip}
+.recording-practice select,.mix-lab select{text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
