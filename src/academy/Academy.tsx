@@ -114,6 +114,5 @@ export function Academy({active,challenges,mascotName,report,canPlay,playTone,pl
         {answer?<div className={'feedback '+(isDiagnostic?'neutral':answer.correct?'good':'bad')}>{isDiagnostic?<h2>Respuesta registrada</h2>:<><div className="feedback-mascot"><Mascot name={mascotName} celebrating={answer.correct}/></div><h2>{answer.correct?'¡Correcto!':'Vamos a afinarlo.'}</h2><p>Era <strong>{correct.label}</strong>{lesson.kind==='range'?' ('+frequencyLabel(q.frequency)+')':''}.</p><button className="plain-button" disabled={!canPlay||busy} onClick={()=>requestTone(correct.reference)}>▶ Escuchar referencia: {frequencyLabel(correct.reference)}</button></>}<button className="academy-cta" disabled={busy} onClick={()=>void persist(p=>next(p),p=>{if(!p.session)setLatest(p.results.at(-1)??null)})}>{session.index+1===session.questions.length?'Ver resultado':'Siguiente'}</button></div>:
         <button className="academy-cta" disabled={!selected||!heard||busy} onClick={()=>{if(selected)void persist(p=>submit(p,selected))}}>Comprobar respuesta</button>}
       </section>}
-    {report.message&&<p className="academy-error" role="alert">{report.message}</p>}
   </div>
 }

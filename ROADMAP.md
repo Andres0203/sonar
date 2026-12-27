@@ -45,3 +45,5 @@ B11 (1.0.0-rc.1): npm ci, check, 68/68 pruebas y build correctos. 15 ejecuciones
 **RC2 / fase 04:** dúo basado en las border collies reales del PO, nombres independientes, recomendación de audífonos estéreo a volumen cómodo. Preparar GitHub Pages para versión final tras F01–F15; mantener RC privada y sin merge.
 
 **1.0.0:** publicación en Pages autorizada por el PO. Verificar CI, instalación y resultado HTTPS; registrar resultados físicos específicos cuando el PO los aporte.
+
+**Hotfix 1.0.1:** corregir activación/diagnóstico de sonido y permitir tono de prueba antes de confirmar nivel; mantener DSP y progreso. Validar PCM post-master en navegador, interrupción, timeout, reintento y stop. Pendiente CI remoto, integración y comprobación física iPhone.

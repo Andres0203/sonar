@@ -72,7 +72,15 @@ function App(){
 
       {view==='home'&&<Home identity={identity} active={view==='home'} navigate={switchView}/>}
       {view==='profile'&&<Profile identity={identity} onSave={saveIdentity}/>}
-      <section hidden={view!=='academy'&&view!=='challenges'&&view!=='lab'} className="panel safety"><div><h2>Antes de escuchar</h2><p>Te recomendamos audífonos estéreo para distinguir los cambios con claridad. Empieza con el volumen bajo y súbelo solo hasta un nivel cómodo; detente si hay molestia. También puedes usar altavoces estéreo. El nivel digital no mide el SPL real.</p></div><label className="check"><input type="checkbox" checked={confirmed} onChange={e=>{engine.current?.stop();setConfirmed(e.target.checked);}}/> Ya ajusté el volumen del dispositivo.</label></section>
+      <section hidden={view!=='academy'&&view!=='challenges'&&view!=='lab'} className="panel safety">
+        <div><h2>Antes de escuchar</h2><p>Te recomendamos audífonos estéreo. Empieza con el volumen bajo y usa el sonido de prueba para encontrar un nivel cómodo. También puedes usar altavoces. El nivel digital no mide el SPL real.</p></div>
+        <div className="audio-setup">
+          {!confirmed&&<><button className="plain-button" disabled={volume===0} onClick={()=>void engine.current?.play({kind:'tone',frequency:1000,seconds:1.5,seed:DEFAULT_SEED},undefined,'A')}>▶ Probar sonido</button>
+          <p className="note" role="status">{report.status==='preparing'?'Activando audio…':report.status==='playing'?'Reproduciendo tono de prueba…':report.status==='idle'&&report.metrics?'Prueba finalizada. ¿Escuchaste el tono?':'Si no escuchas, revisa el modo silencio y la salida Bluetooth o AirPlay.'}</p></>}
+          <label className="check"><input type="checkbox" checked={confirmed} onChange={e=>{engine.current?.stop();setConfirmed(e.target.checked);}}/> Ya ajusté el volumen del dispositivo.</label>
+        </div>
+        {report.message&&<p className="academy-error" role="alert">{report.message}</p>}
+      </section>
       <div hidden={view!=='academy'&&view!=='challenges'}><div className="global-audio"><label className="range"><span>Nivel digital <output>{Math.round(volume/MAX_VOLUME*100)}%</output></span><input type="range" min="0" max={MAX_VOLUME} step=".01" value={volume} onChange={e=>{const v=Number(e.target.value);setVolume(v);engine.current?.setVolume(v);}}/></label><button className="plain-button" onClick={()=>engine.current?.stop()} disabled={report.status==='idle'}>■ Detener</button></div><Academy active={view==='academy'||view==='challenges'} challenges={view==='challenges'} mascotName={mascotLabel(identity)} report={report} canPlay={confirmed&&volume>0} playTone={playTone} playEQ={playEQ} playFeedback={playFeedback} playDynamics={playDynamics} playSpace={playSpace} playStereo={playStereo} playFoh={playFoh} stop={()=>engine.current?.stop()}/></div>{view==='lab'&&<><div className="intro"><div><div className="eyebrow">MOTOR DE AUDIO</div><h1>Escucha la diferencia.</h1><p>Generador de señales y comparación A/B para comprobar el motor antes de entrenar.</p></div><div className="rings" aria-hidden><i></i><i></i><i></i><span>∿</span></div></div><div className="workbench">
         <section className="panel source"><h2>Fuente sonora</h2>
           <div className="segmented" aria-label="Tipo de señal">{([['tone','Tono'],['pink','Ruido rosa'],['white','Ruido blanco']] as const).map(([value,label])=><button type="button" key={value} aria-pressed={kind===value} onClick={()=>change(()=>setKind(value))}>{label}</button>)}</div>
@@ -85,7 +93,6 @@ function App(){
           <div className="play-buttons"><button className="primary" disabled={!confirmed||volume===0} onClick={()=>play('A')}>▶ {kind==='tone'?'Reproducir tono':'A · Original'}</button>{kind!=='tone'&&<button className="secondary" disabled={!confirmed||volume===0} onClick={()=>play('B')}>▶ B · EQ</button>}</div>
           <button className="stop" onClick={()=>engine.current?.stop()} disabled={report.status==='idle'}>■ Detener</button>
           <label className="range volume"><span>Nivel digital <output>{Math.round(volume/MAX_VOLUME*100)}%</output></span><input type="range" min="0" max={MAX_VOLUME} step=".01" value={volume} onChange={e=>{const v=Number(e.target.value);setVolume(v);engine.current?.setVolume(v);}}/></label>
-          {report.message&&<p className="error" role="alert">{report.message}</p>}
           <p className="sr-only" role="status">{report.status==='playing'?'Reproduciendo '+report.variant:report.status==='error'?'Error de audio':report.status==='preparing'?'Preparando audio':'Audio detenido'}</p>
         </section>
       </div>
