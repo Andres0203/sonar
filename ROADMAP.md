@@ -60,3 +60,8 @@ B11 (1.0.0-rc.1): npm ci, check, 68/68 pruebas y build correctos. 15 ejecuciones
 | B17 | Práctica libre guiada/a ciegas con material generado y audio propio, comparación RMS digital y DSP acotado |
 
 Candidata 1.1.0-rc.1 sobre 1.0.1; sin merge ni despliegue. La práctica libre tiene tres dificultades independientes y no modifica las 44 competencias ni su adaptación. Validación física de los cambios en VALIDATION.md antes de aprobar una versión estable.
+
+### Ampliación RC2 autorizada
+- B18: repaso espaciado, mapa de habilidades, plan personalizado y detalle de errores.
+- B19: banco de muestras instrumentales y voz hablada (material generado original, importación propia ya disponible).
+- B20: simulación FOH multipista de canales independientes, corrección EQ/ratio/envío, evaluación objetiva por señal, solo, mezcla completa e importación alineada por punto de inicio. Las pistas generadas no son una grabación conjunta; para mezclas reales, usar stems propios/autorizados. Validación perceptual y física pendiente.

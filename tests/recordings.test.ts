@@ -23,3 +23,14 @@ test('bandlimited resampling, malformed file rejection and excerpt selection',()
  const long=new Float32Array(rate*5);long.set(data,rate*3);const e=excerpt(long,rate,'owned');assert.ok(metrics(e.data).rms>.04);
  assert.throws(()=>prepareRecordingPair(48000,r,{mode:'eq',id:'fake',difficulty:0,seed:1}));
 });
+test('new dry practice assets decode and remain audible and bounded in all DSP families',()=>{
+ for(const name of ['piano','electric','voice-m','voice-f']){
+  const r=readRecordingWav(Uint8Array.from(readFileSync(new URL('../src/audio/samples/'+name+'.wav',import.meta.url))).buffer,name);
+  assert.ok(metrics(r.data).rms>.005&&metrics(r.data).peak<1);
+  for(const rate of [44100,48000])for(const [mode,id] of [['eq','box'],['dynamics','heavy'],['space','room'],['foh','combined']] as const){
+   const p=prepareRecordingPair(rate,r,{mode,id,difficulty:2,seed:33});
+   assert.ok(p.aMetrics.rms>.002&&p.bMetrics.rms>.002&&Math.abs(p.aMetrics.rms-p.bMetrics.rms)<1e-6);
+   assert.ok(p.aMetrics.peak<=PEAK_LIMIT+1e-6&&p.bMetrics.peak<=PEAK_LIMIT+1e-6);
+  }
+ }
+});

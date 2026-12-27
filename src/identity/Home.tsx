@@ -7,7 +7,7 @@ import {LESSONS,byId} from '../academy/curriculum';
 import {mascotLabel,type Identity,type Theme} from './settings';
 const store=createStore(validateAsync);
 import {stats} from '../game/rewards';
-export type View='home'|'academy'|'lab'|'challenges'|'profile'|'recordings';
+export type View='home'|'academy'|'lab'|'challenges'|'profile'|'recordings'|'mix';
 export function Mascot({name,celebrating=false}:{name:string;celebrating?:boolean}){
   return <div className={'mascot '+(celebrating?'celebrate':'')}><Duo name={name} mood={celebrating?'celebrate':'encourage'}/></div>;
 }

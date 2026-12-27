@@ -1,0 +1,47 @@
+"""1.1 RC2 browser gate: personalized plan, multi-track PCM, per-adjustment gates and own audio offline."""
+from browser_support import launch,release_origin
+from playwright.sync_api import sync_playwright,expect
+from pathlib import Path
+with release_origin() as origin,sync_playwright() as p:
+    b=launch(p);page=b.new_page(viewport={'width':390,'height':844},reduced_motion='reduce');errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
+    page.add_init_script("""(()=>{const connect=AudioNode.prototype.connect;AudioNode.prototype.connect=function(dest,...args){const r=connect.call(this,dest,...args);if(this instanceof GainNode&&dest===this.context.destination){const analyser=this.context.createAnalyser();analyser.fftSize=2048;connect.call(this,analyser);window.mixProbe={ctx:this.context,analyser}}return r};})()""")
+    page.goto(origin.url);page.wait_for_function("navigator.serviceWorker.controller !== null")
+    page.evaluate("""()=>new Promise((resolve,reject)=>{const r=indexedDB.open('sonar-academy',1);r.onsuccess=()=>{const db=r.result,t=db.transaction('progress','readwrite'),now=new Date();t.objectStore('progress').put({version:1,results:[{lessonId:'r1',score:4,total:8,finishedAt:now.toISOString(),mode:'lesson'}],session:null},'state');t.oncomplete=()=>{db.close();resolve()};t.onerror=()=>reject(t.error)};r.onerror=()=>reject(r.error)})""")
+    def nav(name):page.get_by_role('navigation').get_by_role('button',name=name,exact=True).click()
+    nav('Retos');plan=page.locator('.training-plan')
+    expect(plan.get_by_role('heading',name='Tu plan de escucha')).to_be_visible()
+    expect(plan.get_by_text('Refuerzo de errores recientes',exact=False)).to_be_visible()
+    expect(plan.get_by_text('Sin evaluar',exact=True).first).to_be_visible()
+    plan.locator('summary').click();plan.get_by_role('button',name='Refuerzo',exact=True).click()
+    expect(plan.locator('.review-calendar').get_by_text('Graves y agudos',exact=True)).to_be_visible()
+    nav('Laboratorio');page.get_by_role('button',name='Abrir multipista').click();page.get_by_role('checkbox').check()
+    mix=page.locator('.mix-lab');expect(mix.locator('.mix-channel')).to_have_count(3)
+    a=mix.get_by_role('button',name='A · Fallos');bb=mix.get_by_role('button',name='B · Corrección');evaluate=mix.get_by_role('button',name='Evaluar corrección')
+    expect(evaluate).to_be_disabled()
+    def play(btn,letter,require_signal=True):
+      expect(btn).to_be_enabled();btn.click()
+      if require_signal:page.wait_for_function("""()=>{const p=window.mixProbe;if(!p||p.ctx.state!=='running')return false;const d=new Float32Array(p.analyser.fftSize);p.analyser.getFloatTimeDomainData(d);return Math.sqrt(d.reduce((s,x)=>s+x*x,0)/d.length)>.0007&&d.every(x=>Math.abs(x)<=.1)}""",timeout=7000)
+      expect(mix.get_by_role('status')).to_contain_text('✓ '+letter,timeout=15000)
+    play(a,'A');play(bb,'B');expect(evaluate).to_be_enabled()
+    page.get_by_label('Canal 1 Ganancia EQ').select_option('-3');expect(evaluate).to_be_disabled()
+    play(bb,'B');expect(evaluate).to_be_enabled()
+    mix.get_by_role('button',name='Solo',exact=True).first.click();expect(evaluate).to_be_disabled()
+    mix.get_by_role('button',name='Escuchar mezcla completa').click();expect(evaluate).to_be_enabled()
+    evaluate.click();expect(mix.get_by_role('button',name='Siguiente mezcla')).to_be_visible(timeout=15000)
+    mix.get_by_role('button',name='Siguiente mezcla').click();expect(evaluate).to_be_disabled()
+    page.get_by_label('Material multipista').select_option('voice-f');expect(mix.locator('.mix-channel')).to_have_count(4)
+    mix.locator('summary').click()
+    paths=[Path(__file__).resolve().parents[1]/'src/audio/samples'/name for name in ['drums.wav','bass.wav','voice-m.wav']]
+    page.get_by_label('Importar pistas propias').set_input_files(paths)
+    expect(page.get_by_label('Material multipista')).to_have_value('own',timeout=15000)
+    expect(mix.locator('.mix-channel')).to_have_count(3)
+    assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+    origin.offline();page.reload(wait_until='load');nav('Laboratorio');page.get_by_role('button',name='Abrir multipista').click()
+    expect(page.get_by_label('Material multipista').locator('option[value=own]')).to_have_count(1)
+    page.get_by_label('Material multipista').select_option('own')
+    page.get_by_role('checkbox').check();play(a,'A')
+    mix.locator('summary').click();mix.get_by_role('button',name='Eliminar pistas propias').click()
+    expect(page.get_by_label('Material multipista').locator('option[value=own]')).to_have_count(0)
+    page.set_viewport_size({'width':320,'height':844});assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+    assert not errors,errors
+    b.close();print('RC2 PASS: spaced plan, multi-channel PCM, relisten and solo gate, own ordered imports and offline deletion')

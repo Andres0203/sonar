@@ -11,8 +11,8 @@ export const MODES={
  foh:[{id:'mud',label:'Exceso de graves medios',hint:'Un recorte ancho en 250 Hz puede recuperar claridad.'},{id:'compressed',label:'Compresión excesiva',hint:'Reduce ratio y revisa umbral para recuperar dinámica.'},{id:'echo',label:'Exceso de delay',hint:'Reduce el envío al efecto.'},{id:'combined',label:'EQ + delay',hint:'Primero identifica el exceso tonal y luego la repetición.'}],
 } as const;
 export type RecordingScene={mode:RecordingMode;id:string;difficulty:0|1|2;seed:number};
-export function validateRecording(r:Recording){
- if(!r||!Number.isInteger(r.rate)||r.rate<8000||r.rate>96000||!(r.data instanceof Float32Array)||r.data.length<r.rate*.25||r.data.length>r.rate*SOURCE_SECONDS+1||typeof r.label!=='string'||!r.label||r.label.length>120)throw Error('Fuente de audio inválida.');
+export function validateRecording(r:Recording,maxSeconds=SOURCE_SECONDS){
+ if(!r||!Number.isInteger(r.rate)||r.rate<8000||r.rate>96000||!(r.data instanceof Float32Array)||r.data.length<r.rate*.25||r.data.length>r.rate*maxSeconds+1||typeof r.label!=='string'||!r.label||r.label.length>120)throw Error('Fuente de audio inválida.');
  const m=metrics(r.data);if(m.rms<1e-5||m.peak>1.01)throw Error('El fragmento está vacío, es demasiado silencioso o no es válido.');
  return r;
 }
@@ -38,8 +38,8 @@ export function excerpt(data:Float32Array,rate:number,label:string):Recording{
  return validateRecording({rate,data:Float32Array.from(data.subarray(start,start+n)),label:label.slice(0,120)});
 }
 /** Windowed-sinc conversion prevents folding when the output rate is lower. */
-export function resample(input:Recording,rate:number):Float32Array<ArrayBuffer>{
- validateRecording(input);if(!Number.isInteger(rate)||rate<8000||rate>192000)throw Error('Muestreo inválido.');
+export function resample(input:Recording,rate:number,maxSeconds=SOURCE_SECONDS):Float32Array<ArrayBuffer>{
+ validateRecording(input,maxSeconds);if(!Number.isInteger(rate)||rate<8000||rate>192000)throw Error('Muestreo inválido.');
  if(rate===input.rate)return input.data.slice();
  const length=Math.round(input.data.length*rate/input.rate),out=new Float32Array(length),ratio=input.rate/rate,cut=Math.min(1,rate/input.rate)*.94,half=20;
  for(let i=0;i<length;i++){const t=i*ratio,base=Math.floor(t);let sum=0,norm=0;

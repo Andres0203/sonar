@@ -51,3 +51,9 @@ La validación automatizada Linux/Chromium/WebKit no sustituye estos controles. 
 - V11-06: importar WAV/m4a/mp3 propio según decodificación de Safari; archivo no sale del dispositivo; reapertura sin Internet; el fragmento se conserva hasta sustituirlo o borrar datos del sitio.
 - V11-07: revisar calidad auditiva real de muestras generadas, adecuación pedagógica de EQ/dinámica/espacio, diferencias profesionales perceptibles y funcionamiento en altavoces/audífonos.
 - V11-08: actualizar desde 1.0.1 sin pérdida de progreso, verificar caché nueva y no mezclar versiones. No efectuar la actualización en Pages sin autorización de publicación.
+
+### RC2 adicional — pendiente en iPhone / PWA
+- V11-09: completar una lección, comprobar repaso programado y mapa; cambiar día sin duplicar recompensas ni acelerar por repetición temprana. Verificar diagnóstico sin pistas.
+- V11-10: audicionar piano, guitarra eléctrica y ambas voces en los cuatro modos DSP; evaluar inteligibilidad, ruido, colas, efecto perceptual y volumen cómodo. La voz generada es en inglés; no se validó por escucha.
+- V11-11: comprobar fallos simultáneos, Solo y mezcla, A invariante, cambios requieren volver a escuchar B y Stop no cuenta como escucha completa. Verificar casos fáciles/avanzados y criterio de corrección por canal.
+- V11-12: importar 3–4 WAV o m4a propios desde origen común, escoger desplazamiento, revisar alineación, reabrir sin conexión, eliminar pistas y comprobar que progreso/inventario permanecen. No afirmar reproducción física ni compatibilidad de todos los formatos hasta probar.

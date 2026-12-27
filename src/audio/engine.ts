@@ -1,3 +1,4 @@
+import {prepareMultitrack,type MixScene,type MixAdjustment} from './multitrack';
 import {prepareRecordingPair,type Recording,type RecordingScene} from './recordings';
 import {prepareFoh,type FohScene,type FohAdjustment} from "./foh";
 import {prepareStereo,stereoMetrics,type StereoScene,type StereoPair} from "./stereo";
@@ -85,6 +86,7 @@ export class SonarEngine {
   async playRecording(recording:Recording,scene:RecordingScene,variant:'A'|'B'){
     return this.playPair(rate=>prepareRecordingPair(rate,recording,scene),variant);
   }
+  async playMultitrack(tracks:Recording[],scene:MixScene,adjust:MixAdjustment[],solo:number|null,variant:'A'|'B'){return this.playPair(rate=>prepareMultitrack(rate,tracks,scene,adjust,solo),variant);}
   private async playPair(prepare:(rate:number)=>Pair|StereoPair,variant:'A'|'B'){
     const id=++this.generation;
     this.retire();
