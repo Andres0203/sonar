@@ -47,3 +47,16 @@ B11 (1.0.0-rc.1): npm ci, check, 68/68 pruebas y build correctos. 15 ejecuciones
 **1.0.0:** publicación en Pages autorizada por el PO. Verificar CI, instalación y resultado HTTPS; registrar resultados físicos específicos cuando el PO los aporte.
 
 **Hotfix 1.0.1:** corregir activación/diagnóstico de sonido y permitir tono de prueba antes de confirmar nivel; mantener DSP y progreso. Validar PCM post-master en navegador, interrupción, timeout, reintento y stop. Pendiente CI remoto, integración y comprobación física iPhone.
+
+## 1.1 — actualización de experiencia (rama de trabajo, no integrada)
+
+| Bloque | Alcance |
+|---|---|
+| B12 | Sasha y Nieve individuales, estados/animaciones 2D, saludo táctil y movimiento reducido |
+| B13 | Monedas existentes, catálogo, compras validadas e inventario individual |
+| B14 | Estudio personalizable por objetos y vista previa sin gasto |
+| B15 | Misiones diarias/semanales opcionales con recompensas únicas verificadas contra historial |
+| B16 | Pistas pedagógicas de escucha contextualizadas sin revelar respuestas del diagnóstico |
+| B17 | Práctica libre guiada/a ciegas con material generado y audio propio, comparación RMS digital y DSP acotado |
+
+Candidata 1.1.0-rc.1 sobre 1.0.1; sin merge ni despliegue. La práctica libre tiene tres dificultades independientes y no modifica las 44 competencias ni su adaptación. Validación física de los cambios en VALIDATION.md antes de aprobar una versión estable.

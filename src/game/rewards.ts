@@ -6,9 +6,10 @@ import {feedbackQuestion,feedbackAnswerLabel} from '../academy/feedback';
 import {difficultyFor,eqQuestion} from '../academy/eq';
 import {LESSONS,byId,required,questionsFor,type Question,type Lesson} from '../academy/curriculum';
 import type {Progress,Result} from '../academy/progress';
+import {companions,companionSpent,missionBonus,validateCompanions,type CompanionRewards} from './companions';
 export const COSMETICS=[{id:'mint',name:'Estudio menta',cost:25},{id:'aurora',name:'Estudio aurora',cost:50},{id:'gold',name:'Estudio dorado',cost:90}] as const;
 export type CosmeticId=typeof COSMETICS[number]['id'];
-export type Rewards={owned:CosmeticId[];equipped:CosmeticId|null};
+export type Rewards={owned:CosmeticId[];equipped:CosmeticId|null;companions?:CompanionRewards};
 export const emptyRewards=():Rewards=>({owned:[],equipped:null});
 export function localDay(date:Date){return [date.getFullYear(),String(date.getMonth()+1).padStart(2,'0'),String(date.getDate()).padStart(2,'0')].join('-');}
 const dayNumber=(key:string)=>Math.floor(Date.parse(key+'T00:00:00Z')/86400000);
@@ -28,7 +29,7 @@ export function stats(p:Progress,now=new Date()){
  const today=dayNumber(localDay(now));const numbers=new Set([...days].map(dayNumber).filter(d=>d<=today));
  let streak=0;for(let d=numbers.has(today)?today:today-1;numbers.has(d);d--)streak++;
  const count=mastered.size,rank=count===LESSONS.length?'Maestro':count>=8?'Especialista':count>=6?'Ingeniero':count>=4?'Técnico':count>=2?'Explorador':'Aprendiz';
- const owned=p.rewards?.owned??[];const spent=COSMETICS.filter(x=>owned.includes(x.id)).reduce((s,x)=>s+x.cost,0);
+ const owned=p.rewards?.owned??[];const c=companions(p);earned+=missionBonus(c);const spent=COSMETICS.filter(x=>owned.includes(x.id)).reduce((s,x)=>s+x.cost,0)+companionSpent(c);
  return {xp,level:1+Math.floor(xp/250),levelXP:xp%250,coins:earned-spent,earned,mastered:count,rank,streak,today:days.has(localDay(now)),accuracy:total?correct/total:null,completed:p.results.length};
 }
 export function equip(p:Progress,id:CosmeticId|null):Progress{
@@ -36,11 +37,12 @@ export function equip(p:Progress,id:CosmeticId|null):Progress{
  const item=COSMETICS.find(x=>x.id===id);if(!item)throw Error('Accesorio inválido.');
  if(r.owned.includes(id))return {...p,rewards:{...r,equipped:id}};
  if(stats(p).coins<item.cost)throw Error('Todavía no tienes suficientes monedas.');
- return {...p,rewards:{owned:[...r.owned,id],equipped:id}};
+ return {...p,rewards:{...r,owned:[...r.owned,id],equipped:id}};
 }
 export function validateRewards(p:Progress){
  const r=p.rewards;if(r===undefined)return;
- if(!r||!Array.isArray(r.owned)||r.owned.some(x=>!COSMETICS.some(c=>c.id===x))||new Set(r.owned).size!==r.owned.length||r.equipped!==null&&!r.owned.includes(r.equipped)||stats(p).coins<0)throw Error('Recompensas no válidas.');
+ if(!r||!Array.isArray(r.owned)||r.owned.some(x=>!COSMETICS.some(c=>c.id===x))||new Set(r.owned).size!==r.owned.length||r.equipped!==null&&!r.owned.includes(r.equipped) )throw Error('Recompensas no válidas.');
+ validateCompanions(p);if(stats(p).coins<0)throw Error('Recompensas no válidas.');
 }
 export function optionExperience(p:Progress,lessonId:string){
  const counts:Record<string,{attempts:number;misses:number}>={};

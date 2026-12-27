@@ -40,3 +40,14 @@ Usar una fila por equipo/prueba y marcar PASS, FAIL, NO APLICA o PENDIENTE. No d
 | Mac | F01–F15 | PENDIENTE | |
 
 La validación automatizada Linux/Chromium/WebKit no sustituye estos controles. Cualquier fallo de audio, recuperación, bloqueo, accesibilidad esencial o pérdida de datos impide declarar 1.0.0 final. Mantener la rama sin fusionar hasta revisar los resultados con el PO.
+
+## Sonar 1.1 — validación física adicional (pendiente)
+
+- V11-01: arrancar con historial real de 1.0.1, confirmar XP, monedas, lecciones, nombres y apariencia anteriores; comprobar copia de progreso.
+- V11-02: saludar a ambas mascotas, celebrar una respuesta y comprobar movimiento reducido; observar accesorios alineados y legibles con temas claro/oscuro.
+- V11-03: probar accesorio sin gastar, comprar y reequipar por separado; saldo correcto y bloqueos de compra; decorar estudio y reabrir offline.
+- V11-04: cobrar una misión cumplida una vez; cambio local de día y semana sin penalización ni premios duplicados.
+- V11-05: reproducir muestra en cada familia, tres dificultades, pausa/stop y ensayo a ciegas; respuesta habilitada tras A y B completos. Probar modos silencio, Bluetooth y retorno de segundo plano a volumen cómodo.
+- V11-06: importar WAV/m4a/mp3 propio según decodificación de Safari; archivo no sale del dispositivo; reapertura sin Internet; el fragmento se conserva hasta sustituirlo o borrar datos del sitio.
+- V11-07: revisar calidad auditiva real de muestras generadas, adecuación pedagógica de EQ/dinámica/espacio, diferencias profesionales perceptibles y funcionamiento en altavoces/audífonos.
+- V11-08: actualizar desde 1.0.1 sin pérdida de progreso, verificar caché nueva y no mezclar versiones. No efectuar la actualización en Pages sin autorización de publicación.

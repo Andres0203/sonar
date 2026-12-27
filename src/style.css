@@ -52,3 +52,66 @@
 .mascot-name{overflow-wrap:anywhere}.listening-tip h2{margin-bottom:6px}.listening-tip p{line-height:1.5}.feedback-mascot{width:96px}.feedback-mascot .mascot img{max-width:96px}
 
 .audio-setup{display:grid;gap:8px}.audio-setup .plain-button{background:var(--coral);color:#19232f;border-color:transparent}.safety>.academy-error{grid-column:1/-1}
+
+/* Sonar 1.1 — individual companion layers and contextual motions. */
+.pet-duo{display:flex;align-items:flex-end;justify-content:center;min-width:0;width:100%;position:relative;z-index:2}
+.pet-frame{position:relative;width:55%;min-width:0;aspect-ratio:1;border:0;background:none;padding:0;overflow:visible;display:block}
+.pet-frame+ .pet-frame{margin-left:-12%}.pet-body{position:relative;aspect-ratio:1;transform-origin:50% 88%;animation:pet-breathe 4.8s ease-in-out infinite}
+.pet-body.nieve{animation-delay:-1.8s;scale:.92;transform-origin:50% 95%}
+.pet-body img,.mascot .pet-body img{width:100%;max-width:none;height:100%;display:block;object-fit:contain;animation:none;filter:drop-shadow(0 5px 5px #37271d20)}
+.pet-interactive{cursor:pointer;touch-action:manipulation;min-height:44px;border-radius:18px}
+.pet-body.mood-celebrate{animation:pet-party .82s ease-out 2}.pet-body.mood-greet{animation:pet-greet .8s ease-out}.pet-body.mood-encourage{animation:pet-tilt 3.8s ease-in-out infinite}.pet-body.mood-listen{animation:pet-listen 2.4s ease-in-out infinite}.pet-body.mood-rest{animation:pet-rest 5.8s ease-in-out infinite}
+@keyframes pet-breathe{0%,100%{transform:scale(1) rotate(0)}50%{transform:scale(1.018,.987) rotate(.9deg)}}
+@keyframes pet-party{0%,100%{transform:translateY(0) rotate(0)}35%{transform:translateY(-8%) rotate(-5deg)}65%{transform:translateY(-3%) rotate(5deg)}}
+@keyframes pet-greet{0%,100%{transform:rotate(0)}35%{transform:rotate(-7deg) scale(1.04)}65%{transform:rotate(5deg)}}
+@keyframes pet-tilt{0%,100%{transform:rotate(0)}50%{transform:rotate(4deg)}}
+@keyframes pet-listen{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(3deg)}}
+@keyframes pet-rest{0%,100%{transform:scaleY(.99)}50%{transform:scaleY(1.012)}}
+.pet-eye{position:absolute;width:4.2%;height:2.7%;border-radius:50%;background:#745b4d;opacity:0;animation:pet-blink 6.5s infinite;pointer-events:none}
+.sasha .eye-left{top:20.2%;left:45%}.sasha .eye-right{top:20.6%;left:55.7%}
+.nieve .pet-eye{background:#dcc9b4;animation-delay:-2.4s}.nieve .eye-left{top:26%;left:42.3%}.nieve .eye-right{top:25%;left:52.6%}
+@keyframes pet-blink{0%,35%,39%,76%,80%,100%{opacity:0;transform:scaleY(.08)}37%,78%{opacity:1;transform:scaleY(1)}}
+.pet-heart{position:absolute;right:12%;top:13%;color:#e97755;font-size:clamp(12px,4vw,27px);animation:heart-rise .8s ease-out both;filter:drop-shadow(0 2px 2px #e7785440)}
+@keyframes heart-rise{from{transform:translateY(5px) scale(.5);opacity:0}25%{opacity:1}to{transform:translateY(-21px) scale(1.4);opacity:0}}
+.wear{position:absolute;display:block;pointer-events:none;left:51%;top:40%;transform:translate(-50%,-50%);z-index:3}
+.nieve .wear{left:50%;top:46%}.wear-bandana{width:30%;height:20%;background:linear-gradient(145deg,#ff987a,#c84932);clip-path:polygon(0 5%,45% 18%,100% 4%,80% 56%,50% 100%,18% 55%);filter:drop-shadow(0 2px 1px #7d3d37)}
+.wear-collar{width:29%;height:5%;background:linear-gradient(#ffdc80,#af7b2b);border-radius:0 0 50% 50%;box-shadow:0 2px 2px #36210e70}
+.wear-bow{width:25%;height:12%;background:linear-gradient(140deg,#a2e9d5,#469e85);clip-path:polygon(0 0,44% 32%,56% 32%,100% 0,100% 100%,56% 68%,44% 68%,0 100%);filter:drop-shadow(0 2px 2px #346651)}
+.wear-vest{top:59%;width:35%;height:30%;background:linear-gradient(110deg,#354656,#1b2835);clip-path:polygon(0 0,22% 0,42% 25%,58% 25%,78% 0,100% 0,94% 90%,65% 100%,50% 60%,35% 100%,6% 90%);color:#ffcf75;font-weight:800;font-size:clamp(5px,1.1vw,11px);padding-top:15%;text-align:center;z-index:2}
+.nieve .wear-vest{top:62%}.wear-hunter{top:55%;left:61%;background:#edaf45;color:#19232f;border-radius:50%;width:9%;aspect-ratio:1;display:grid;place-items:center;font-size:clamp(5px,1.5vw,12px);font-weight:900}.nieve .wear-hunter{top:58%;left:60%}
+.pet-studio{position:relative;isolation:isolate;min-height:120px;aspect-ratio:1.65;overflow:hidden;border-radius:20px;background:radial-gradient(ellipse at top,#fff7ec,#f9cdb4 73%,#e1b096);display:flex;align-items:flex-end;justify-content:center}
+.pet-studio .pet-duo{width:96%;margin-bottom:0;max-width:480px}.welcome-card .pet-studio{width:100%;min-width:0;aspect-ratio:1.25;background:transparent}
+.welcome-card .pet-studio .pet-duo{width:120%;flex-shrink:0;position:relative;bottom:0}
+.studio-wall{position:absolute;inset:9% 15% 33%;display:flex;gap:5%;justify-content:center;opacity:.12;z-index:-1}
+.studio-acoustic{width:24%;border-radius:7px;background:repeating-linear-gradient(90deg,#5e4d46 0 2px,transparent 2px 7px)}
+.studio-pro{background:linear-gradient(165deg,#354555,#17222e 65%,#93826d)}.studio-pro .studio-wall{opacity:.3}
+.studio-lights{box-shadow:inset 0 0 25px 8px #b680e5,inset 0 -18px 36px #3dc5be}
+.floor-bed:after,.floor-rug:after{content:"";position:absolute;inset:auto 8% 3%;height:18%;border-radius:50%;background:#a85f41;box-shadow:0 0 0 6px #e6a989;z-index:-1}
+.floor-rug:after{background:repeating-linear-gradient(90deg,#dbb58e 0 7px,#967053 7px 10px);box-shadow:none}
+.studio-ball{position:absolute;right:8%;bottom:4%;width:8%;aspect-ratio:1;background:radial-gradient(circle at 35% 25%,#ffe2a8,#f59b32 50%,#9b4f1b);border-radius:50%;z-index:3;box-shadow:0 5px 5px #36210e40}
+.studio-console{position:absolute;left:6%;bottom:16%;width:24%;height:24%;border:2px solid #586b7b;border-radius:5px;background:#28313a;display:flex;justify-content:space-around;transform:perspective(140px) rotateX(25deg);z-index:0;padding:5px}
+.studio-console i{width:5%;background:linear-gradient(#cbe5da 0 13%,#596873 13% 35%,#fba85f 35% 42%,#596873 42% 100%);height:85%}
+.studio-speakers{position:absolute;inset:13% 4% auto;display:flex;justify-content:space-between;z-index:-1}
+.studio-speakers i{width:12%;aspect-ratio:.65;background:radial-gradient(circle at 50% 63%,#66727c 0 20%,#28333e 22% 35%,transparent 36%),radial-gradient(circle at 50% 22%,#9da9b0 0 12%,transparent 13%),#26333d;border:2px solid #647681;border-radius:5px}
+.studio-plant{position:absolute;right:5%;bottom:14%;width:16%;height:45%;z-index:-1}
+.studio-plant b{position:absolute;bottom:0;left:18%;width:64%;height:35%;background:#b56b4a;border-radius:0 0 25% 25%}
+.studio-plant i{position:absolute;width:50%;height:46%;border-radius:100% 0;background:#417b63;left:25%;bottom:30%;transform:rotate(-30deg)}
+.studio-plant i:nth-child(2){transform:rotate(65deg);left:40%;bottom:40%}.studio-plant i:nth-child(3){transform:rotate(-65deg);left:5%;bottom:48%}
+.wardrobe{display:grid;gap:15px}.wardrobe .section-line{margin:0;flex-wrap:wrap}.coin-balance{font-size:13px;color:#bb6236}
+.wardrobe-tabs{display:flex;gap:5px;border-radius:12px;background:#f0e8df;padding:4px}.wardrobe-tabs button{flex:1;min-width:0;border:0;border-radius:9px;background:none;padding:10px 4px;min-height:44px;font-weight:700;color:#5e676b;overflow-wrap:anywhere}
+.wardrobe-tabs button[aria-pressed=true]{background:#25333d;color:white}.item-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.shop-item{min-width:0;display:flex;flex-direction:column;gap:7px;padding:11px;border:1px solid #eaded6;border-radius:15px;background:#fff9f4}.shop-item strong{font-size:14px;overflow-wrap:anywhere}.shop-item small{font-size:12px;color:#62707a;min-height:2em}
+.shop-item .plain-button,.shop-action{min-height:44px;font-size:12px;padding:7px 5px;width:100%;font-weight:700;border-radius:10px}.shop-action{margin-top:auto;border:0}.item-icon{height:70px;display:grid;place-items:center;border-radius:10px;background:#ffe4d2;color:#9f4e36;font-size:40px;font-weight:850}.item-bow{color:#3f8d73;background:#daf2e8}.item-collar,.item-hunter{background:#f9e9bd;color:#a47129}.item-vest,.item-console,.item-speakers,.item-pro-studio{background:#dfe6ea;color:#334754}.item-lights{background:#edddfe;color:#9c6ec7}.item-plant{background:#dcefe5;color:#337c59}
+.missions{display:grid;gap:12px}.missions h2,.missions h3{margin:0 0 7px}.missions h3{font-size:14px}.mission{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #b4a29640}.mission>div{flex:1;min-width:0;display:grid;gap:4px}.mission strong{font-size:14px}.mission small{font-size:12px;color:inherit;opacity:.74}.mission progress{width:100%;height:8px;accent-color:#ec8258}.mission button{min-width:84px;padding:6px;font-size:12px}
+:root[data-theme=dark] .shop-item{background:#2b3742;border-color:#45525c}:root[data-theme=dark] .shop-item small{color:#b6c3ce}:root[data-theme=dark] .wardrobe-tabs{background:#2a3540}:root[data-theme=dark] .wardrobe-tabs button{color:#bfcbd2}:root[data-theme=dark] .wardrobe-tabs button[aria-pressed=true]{background:#ff7849;color:#19232f}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .shop-item{background:#2b3742;border-color:#45525c}:root:not([data-theme=light]) .shop-item small{color:#b6c3ce}:root:not([data-theme=light]) .wardrobe-tabs{background:#2a3540}:root:not([data-theme=light]) .wardrobe-tabs button{color:#bfcbd2}:root:not([data-theme=light]) .wardrobe-tabs button[aria-pressed=true]{background:#ff7849;color:#19232f}}
+@media(max-width:680px){.welcome-card{grid-template-columns:1fr;gap:2px;padding:20px}.welcome-card .pet-studio{aspect-ratio:1.8;max-height:240px}.welcome-card .pet-studio .pet-duo{width:90%;max-width:330px}.profile-pet .mascot{width:125px}.item-grid{gap:8px}}
+@media(prefers-reduced-motion:reduce){.pet-body,.pet-eye,.pet-heart{animation:none!important}.pet-eye{opacity:0}}
+.recording-entry{display:flex;align-items:center;gap:14px;justify-content:space-between}.recording-entry h2{margin:0 0 3px}.recording-practice{margin-top:16px;display:grid;gap:13px}.recording-practice .field{margin:0}.recording-practice .section-line{margin:0}.recording-practice .quiz-player{margin:0}.recording-practice .quiz-status{color:#dce6e9!important}.recording-practice .backup-file{display:block;width:100%;text-align:center;cursor:pointer}.recording-practice .wardrobe-tabs{margin:0}
+@media(max-width:680px){.recording-entry{flex-direction:column;align-items:stretch}}
+.coach-tip{border-radius:14px;border:1px solid #ddb09b;padding:13px 15px;background:#f9e5d8;color:#603a2c}.coach-tip strong{font-size:13px}.coach-tip p{font-size:13px;margin-top:4px;color:inherit}
+:root[data-theme=dark] .coach-tip{background:#3d302d;color:#f6d7b9;border-color:#6d5145}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .coach-tip{background:#3d302d;color:#f6d7b9;border-color:#6d5145}}
+.pet-body.mood-rest .pet-eye{opacity:1;animation:none;transform:scaleY(.23)}.pet-sleep{position:absolute;right:10%;top:8%;font-size:clamp(10px,3vw,22px);color:#427b70;font-weight:800;pointer-events:none}
+.profile-pet>div:last-child{min-width:0;overflow-wrap:anywhere}.profile-pet .mascot{flex-shrink:1;min-width:0}
+@media(max-width:360px){.profile-pet .mascot{width:95px;flex:0 0 95px}.profile-pet{gap:10px}}

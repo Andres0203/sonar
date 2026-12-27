@@ -40,6 +40,8 @@ jobs:
           python tests/browser_smoke.py
           python tests/release_smoke.py
           python tests/foh_smoke.py
+          python tests/companions_smoke.py
           SONAR_TEST_SUBPATH=sonar python tests/identity_smoke.py
           SONAR_TEST_SUBPATH=sonar python tests/audio_output_smoke.py
           SONAR_TEST_SUBPATH=sonar python tests/release_smoke.py
+          SONAR_TEST_SUBPATH=sonar python tests/companions_smoke.py

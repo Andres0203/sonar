@@ -188,3 +188,7 @@ La versión final se publicará en GitHub Pages, no en el Site privado. El flujo
 ## 1.0.0 — publicación autorizada
 
 Sasha (negra y blanca) y Nieve (blanca merle) son las mascotas oficiales y nombres predeterminados, editables localmente. El icono iOS/PWA muestra ambas mascotas. El PO autorizó avanzar a GitHub Pages el 26/12/2026; se conserva la RC privada como respaldo. La publicación no implica certificación audiométrica ni registro de cada resultado físico: conservar protocolo F01–F15 y documentar hallazgos reales. El flujo de Pages se dispara una vez con el commit de integración `[release 1.0.0]` en main, o manualmente con confirmación de publicación de versión estable. Configurar Pages Source: GitHub Actions. Para migrar el progreso del sitio privado, exportar e importar copia validada.
+
+### Candidata 1.1: Sasha y Nieve
+
+Perfil → Vestidor y estudio: prueba accesorios, compra con monedas de entrenamiento y equipa cada mascota por separado. Personaliza el espacio común. Retos → Misiones: recompensas opcionales por practicar, sin penalizar los descansos. Laboratorio → Práctica con grabaciones: compara A/B en modo guiado o ciego, con tres dificultades y cuatro familias DSP. Hay tres muestras instrumentales generadas originalmente para Sonar y una mezcla de ellas; para voz o material real propio/autorizado, importa un archivo mono/estéreo de hasta 15 MB y 120 s. El fragmento de hasta 2,4 s se guarda localmente y no se incluye en las copias de progreso. No se altera la Academia ni su maestría. Sin merge ni despliegue de esta candidata.

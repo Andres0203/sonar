@@ -16,7 +16,7 @@ with release_origin() as origin, sync_playwright() as p:
     page.goto(origin.url);expect(page.get_by_text('Sonar · '+json.loads((Path(__file__).resolve().parents[1]/'package.json').read_text())['version'],exact=True)).to_be_visible()
     page.wait_for_function('navigator.serviceWorker.controller !== null')
     assets=page.evaluate("""async()=>{const keys=await caches.keys();const cache=await caches.open(keys.find(k=>k.startsWith('sonar:')));return (await cache.keys()).map(r=>new URL(r.url).pathname)}""")
-    assert any('mascot-' in a for a in assets),assets
+    assert all(any(name+'-' in a for a in assets) for name in ['sasha','nieve','drums','bass','guitar']),assets
     for s in ['icon-180.png','icon-192.png','icon-512.png','manifest.webmanifest','index.html']:assert any(a.endswith(s) for a in assets),assets
     assert any('validation.worker-' in a for a in assets)
     assert page.evaluate('window.workerCount')>=1
