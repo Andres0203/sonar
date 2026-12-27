@@ -64,7 +64,11 @@ with release_origin() as origin,sync_playwright() as p:
     nav('Laboratorio');page.get_by_role('button',name='Abrir práctica').click()
     expect(page.get_by_label('Fuente de práctica').locator('option[value=import]')).to_have_count(1)
     page.get_by_role('checkbox').check();expect(q.get_by_role('button',name='A · Original')).to_be_enabled()
-    assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+    for width in [320,390,768]:
+        page.set_viewport_size({'width':width,'height':844})
+        for source in ['voice-m','electric','import','drums']:
+            page.get_by_label('Fuente de práctica').select_option(source)
+            assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'),(width,source,page.evaluate("Array.from(document.querySelectorAll('body *')).filter(e=>e.getBoundingClientRect().right>innerWidth+1).map(e=>[e.tagName,e.className,e.getBoundingClientRect().right]).slice(0,12)"))
     assert not errors,errors
     browser.close()
     print('1.1 smoke PASS: independent purchase/equip, claim once, real A/B PCM, local import, offline restore')

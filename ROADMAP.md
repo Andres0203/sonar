@@ -65,3 +65,5 @@ Candidata 1.1.0-rc.1 sobre 1.0.1; sin merge ni despliegue. La práctica libre ti
 - B18: repaso espaciado, mapa de habilidades, plan personalizado y detalle de errores.
 - B19: banco de muestras instrumentales y voz hablada (material generado original, importación propia ya disponible).
 - B20: simulación FOH multipista de canales independientes, corrección EQ/ratio/envío, evaluación objetiva por señal, solo, mezcla completa e importación alineada por punto de inicio. Las pistas generadas no son una grabación conjunta; para mezclas reales, usar stems propios/autorizados. Validación perceptual y física pendiente.
+
+**1.2.0 (27/12/2026):** el PO autoriza integrar B12–B20 y publicar la versión estable bajo la misma URL. Corrección de reflujo del selector de fuentes en WebKit; verificación de CI antes de integrar, despliegue Pages y comprobación de versión servida. Se mantienen las limitaciones perceptuales y el checklist físico.

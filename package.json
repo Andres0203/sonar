@@ -1,6 +1,6 @@
 {
   "name": "sonar",
-  "version": "1.1.0-rc.2",
+  "version": "1.2.0",
   "description": "Sonar — entrenamiento auditivo · B11",
   "scripts": {
     "dev": "vite --host 0.0.0.0",
